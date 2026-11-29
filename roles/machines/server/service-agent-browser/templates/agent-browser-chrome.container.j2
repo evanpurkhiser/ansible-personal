@@ -10,9 +10,15 @@ HostName=agent-browser-chrome
 UserNS=keep-id
 PublishPort=127.0.0.1:9223:9223
 PublishPort=127.0.0.1:5900:5900
+PublishPort=127.0.0.1:{{ agent_browser_viewer_port }}:{{ agent_browser_viewer_port }}
+PublishPort={{ agent_browser_tailnet_ip }}:{{ agent_browser_webrtc_port }}:{{ agent_browser_webrtc_port }}/udp
 Network=pasta:--map-host-loopback=169.254.1.2
 ShmSize=2g
 Environment=TZ=America/New_York
+Environment=SELKIES_PORT={{ agent_browser_viewer_port }}
+Environment=SELKIES_WEBRTC_UDP_MUX_PORT={{ agent_browser_webrtc_port }}
+Environment=SELKIES_WEBRTC_PUBLIC_IP={{ agent_browser_tailnet_ip }}
+Environment=SELKIES_WEBRTC_ICE_LITE=true
 AddDevice=/dev/dri/renderD128
 Volume=agent-browser-chrome-profile.volume:/home/browser/profile:U
 Volume=/home/evan/.local/share/psst:/opt/psst:ro

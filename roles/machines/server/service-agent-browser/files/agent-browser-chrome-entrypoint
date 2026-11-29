@@ -64,6 +64,20 @@ pactl load-module \
 	source_name=desktop_microphone \
 	source_properties=device.description=Desktop_Microphone >/dev/null
 
+/opt/selkies/bin/selkies \
+	--addr=0.0.0.0 \
+	--mode=webrtc \
+	--wayland=true \
+	--wayland-host-display="$WAYLAND_DISPLAY" \
+	--audio-device-name=desktop_audio.monitor \
+	--rtc-config-json=/etc/selkies-ice.json \
+	--enable-basic-auth=false \
+	--enable-dual-mode=false \
+	--enable-sharing=false \
+	--enable-resize=false \
+	--file-transfers= &
+child_pids+=("$!")
+
 socat \
 	TCP-LISTEN:9223,bind=0.0.0.0,fork,reuseaddr \
 	TCP:127.0.0.1:9222 &

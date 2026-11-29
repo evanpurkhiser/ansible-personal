@@ -28,8 +28,16 @@
     - agent-browser-chrome.Containerfile
     - agent-browser-chrome-entrypoint
     - agent-browser-chrome-sway-config
-    - agent-browser-chrome.container
     - agent-browser-chrome-profile.volume
+
+- name: Install agent-browser Chrome container Quadlet
+  register: agent_browser_container_quadlet
+  ansible.builtin.template:
+    src: agent-browser-chrome.container.j2
+    dest: "/etc/containers/systemd/users/{{ machines_evan_uid }}/agent-browser/agent-browser-chrome.container"
+    owner: root
+    group: root
+    mode: "0644"
 
 - name: Install agent-browser VNC recorder service
   ansible.builtin.copy:
@@ -49,4 +57,12 @@
     name: agent-browser-chrome.service
     scope: user
     daemon_reload: true
-    state: "{{ 'restarted' if agent_browser_quadlets.changed else 'started' }}"
+    state: >-
+      {{ 'restarted' if agent_browser_quadlets.changed or agent_browser_container_quadlet.changed else 'started' }}
+
+- name: Expose agent-browser viewer internally
+  notify: Reload nginx
+  internal_service:
+    name: agent-browser
+    domain: browser
+    local_port: "{{ agent_browser_viewer_port }}"

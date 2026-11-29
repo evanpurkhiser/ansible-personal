@@ -3,6 +3,8 @@ server:
   port: 5188
 database:
   url: postgres://places:places@127.0.0.1:5432/places
+catalog:
+  electricUrl: http://127.0.0.1:5189
 google:
   apiKey: {{ places.google_api_key | to_json }}
 openai:

@@ -1,8 +1,11 @@
-- name: Ensure Places data directory
+- name: Ensure Places data directories
   ansible.builtin.file:
-    path: /var/lib/places/data
+    path: "{{ item }}"
     state: directory
     mode: "0700"
+  loop:
+    - /var/lib/places/data
+    - /var/lib/places/electric
 
 - name: Ensure Places backup directory on ZFS
   ansible.builtin.file:
@@ -25,12 +28,16 @@
   loop:
     - places.pod
     - container-places-postgres.container
+    - container-places-electric.container
     - container-places-server.container
     - container-places-worker.container
   ansible.builtin.copy:
     src: "{{ item }}"
     dest: /etc/containers/systemd/
     mode: "0644"
+
+- name: Apply Places configuration changes
+  ansible.builtin.meta: flush_handlers
 
 - name: Ensure places services are running
   ansible.builtin.systemd:
@@ -40,6 +47,7 @@
   loop:
     - pod-places.service
     - container-places-postgres.service
+    - container-places-electric.service
     - container-places-server.service
     - container-places-worker.service
 

@@ -18,6 +18,7 @@ RUN apt-get update \
 		pulseaudio \
 		pulseaudio-utils \
 		python3-pyatspi \
+		python3-venv \
 		socat \
 		sway \
 		swaybg \
@@ -32,6 +33,9 @@ RUN apt-get update \
 	&& locale-gen \
 	&& rm /tmp/google-chrome.deb \
 	&& rm -rf /var/lib/apt/lists/* \
+	&& python3 -m venv /opt/selkies \
+	&& /opt/selkies/bin/pip install --no-cache-dir --only-binary=:all: selkies==2.2.1 \
+	&& printf '%s\n' '{"iceServers":[]}' > /etc/selkies-ice.json \
 	&& dbus-uuidgen --ensure=/etc/machine-id \
 	&& useradd --create-home --uid 1000 --shell /bin/bash browser \
 	&& install --directory --owner browser --group browser /home/browser/profile

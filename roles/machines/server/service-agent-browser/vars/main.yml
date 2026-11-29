@@ -1,0 +1,3 @@
+agent_browser_tailnet_ip: "{{ ansible_facts.tailscale0.ipv4.address }}"
+agent_browser_viewer_port: 6080
+agent_browser_webrtc_port: 59000

@@ -3,51 +3,50 @@
     database: passwd
     key: evan
 
-- name: Install agent-browser services
-  vars:
-    agent_browser_uid: "{{ ansible_facts.getent_passwd.evan[1] }}"
-    agent_browser_quadlet_dir: "/etc/containers/systemd/users/{{ agent_browser_uid }}/agent-browser"
-  block:
-    - name: Ensure agent-browser Quadlet directory
-      ansible.builtin.file:
-        path: "{{ agent_browser_quadlet_dir }}"
-        state: directory
-        owner: root
-        group: root
-        mode: "0755"
+- name: Set evan runtime uid
+  ansible.builtin.set_fact:
+    machines_evan_uid: "{{ ansible_facts.getent_passwd.evan[1] }}"
 
-    - name: Install agent-browser Quadlets and image sources
-      register: agent_browser_quadlets
-      ansible.builtin.copy:
-        src: "{{ item }}"
-        dest: "{{ agent_browser_quadlet_dir }}/{{ item }}"
-        owner: root
-        group: root
-        mode: "0644"
-      loop:
-        - agent-browser-chrome.build
-        - agent-browser-chrome.Containerfile
-        - agent-browser-chrome-entrypoint
-        - agent-browser-chrome-sway-config
-        - agent-browser-chrome.container
-        - agent-browser-chrome-profile.volume
+- name: Ensure agent-browser Quadlet directory
+  ansible.builtin.file:
+    path: "/etc/containers/systemd/users/{{ machines_evan_uid }}/agent-browser"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
-    - name: Install agent-browser VNC recorder service
-      ansible.builtin.copy:
-        src: agent-browser-vnc-record.service
-        dest: /etc/systemd/user/agent-browser-vnc-record.service
-        owner: root
-        group: root
-        mode: "0644"
+- name: Install agent-browser Quadlets and image sources
+  register: agent_browser_quadlets
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/containers/systemd/users/{{ machines_evan_uid }}/agent-browser/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - agent-browser-chrome.build
+    - agent-browser-chrome.Containerfile
+    - agent-browser-chrome-entrypoint
+    - agent-browser-chrome-sway-config
+    - agent-browser-chrome.container
+    - agent-browser-chrome-profile.volume
 
-    - name: Ensure agent-browser Chrome is running
-      become: true
-      become_user: evan
-      environment:
-        XDG_RUNTIME_DIR: "/run/user/{{ agent_browser_uid }}"
-        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ agent_browser_uid }}/bus"
-      ansible.builtin.systemd_service:
-        name: agent-browser-chrome.service
-        scope: user
-        daemon_reload: true
-        state: "{{ 'restarted' if agent_browser_quadlets.changed else 'started' }}"
+- name: Install agent-browser VNC recorder service
+  ansible.builtin.copy:
+    src: agent-browser-vnc-record.service
+    dest: /etc/systemd/user/agent-browser-vnc-record.service
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Ensure agent-browser Chrome is running
+  become: true
+  become_user: evan
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ machines_evan_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ machines_evan_uid }}/bus"
+  ansible.builtin.systemd_service:
+    name: agent-browser-chrome.service
+    scope: user
+    daemon_reload: true
+    state: "{{ 'restarted' if agent_browser_quadlets.changed else 'started' }}"

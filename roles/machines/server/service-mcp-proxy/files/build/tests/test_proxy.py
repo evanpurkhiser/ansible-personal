@@ -229,6 +229,22 @@ def test_http_backend_uses_selected_bearer_token(monkeypatch, username):
     )
 
 
+def test_user_backend_rejects_unmapped_user(monkeypatch):
+    from types import SimpleNamespace
+
+    from mcp import MCPError
+
+    monkeypatch.setattr(
+        proxy,
+        "get_access_token",
+        lambda: SimpleNamespace(claims={"preferred_username": "unmapped"}),
+    )
+    client = proxy.user_client_factory({"evan": {"command": "agent-browser"}})
+
+    with pytest.raises(MCPError, match="No MCP backend for this user"):
+        client()
+
+
 def test_http_backend_requires_configured_bearer_token():
     with pytest.raises(ValueError, match="bearer token must be set"):
         proxy.backend_client({"url": "http://127.0.0.1:5188/mcp", "bearer_token": ""})

@@ -147,6 +147,7 @@
 - name: Build MCP proxy image
   tags:
     - mcp
+    - mcp-agent-browser
     - hass
     - mcp-jellyfin
     - mcp-lunchmoney
@@ -198,6 +199,10 @@
 - name: Import agent-browser role
   tags: [agent-browser]
   ansible.builtin.import_role: { name: machines/server/service-agent-browser }
+
+- name: Import agent-browser MCP role
+  tags: [mcp, mcp-agent-browser]
+  ansible.builtin.import_role: { name: machines/server/service-mcp-agent-browser }
 
 - name: Import meal-log role
   tags: [meal-log]

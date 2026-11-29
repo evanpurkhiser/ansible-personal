@@ -1,4 +1,5 @@
 mcp_proxy_image: localhost/mcp-proxy:latest
+mcp_proxy_backend_image_changed: false
 mcp_proxy_public_url: "https://apis.evanpurkhiser.com/mcp/{{ mcp_proxy_name }}"
 mcp_proxy_issuer: https://id.evanpurkhiser.com
 mcp_proxy_environment: {}

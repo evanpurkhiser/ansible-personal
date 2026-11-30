@@ -2,7 +2,9 @@
   ansible.builtin.user:
     name: evan
     group: users
-    groups: wheel
+    groups: "{{ common_evan_admin_group | default('wheel') }}"
+    append: "{{ common_evan_append_groups | default(false) }}"
+    shell: "{{ common_evan_shell | default(omit) }}"
     password: "$y$j9T$8gPAevjj5J6oH8FHcF.7W/$LNXTBA3OZun.4VC4clxiEoKFW7hjtB9UiLqIIrDShr/"
 
 - name: Add authorized public ssh-key for "evan"

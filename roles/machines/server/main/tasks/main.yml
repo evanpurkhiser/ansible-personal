@@ -1,5 +1,7 @@
 - name: Import common
   ansible.builtin.import_role: { name: common }
+  vars:
+    common_dots_profile: server
 
 - name: Import pacsync
   tags: [pacsync]

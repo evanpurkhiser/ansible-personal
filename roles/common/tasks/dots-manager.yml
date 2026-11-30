@@ -32,5 +32,5 @@
     creates: /home/evan/.local/bin/dots
     cmd: >
       source /home/evan/.local/etc/init;
-      /home/evan/.local/bin/dots config use {{ common_dots_profile | default('server') | quote }} &&
+      /home/evan/.local/bin/dots config use {{ common_dots_profile | quote }} &&
       /home/evan/.local/bin/dots install;

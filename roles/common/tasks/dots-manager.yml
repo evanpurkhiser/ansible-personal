@@ -1,5 +1,5 @@
 - name: Install dotfile required packages
-  community.general.pacman:
+  ansible.builtin.package:
     name: git
 
 - name: Install dotfiles for evan

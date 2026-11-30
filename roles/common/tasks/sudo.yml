@@ -1,5 +1,5 @@
 - name: Install sudo
-  community.general.pacman:
+  ansible.builtin.package:
     name: sudo
 
 - name: Ensure wheel group may use sudo

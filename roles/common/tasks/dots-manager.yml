@@ -30,6 +30,7 @@
   become_user: evan
   ansible.builtin.shell:
     creates: /home/evan/.local/bin/dots
+    executable: /bin/bash
     cmd: >
       source /home/evan/.local/etc/init;
       /home/evan/.local/bin/dots config use server;

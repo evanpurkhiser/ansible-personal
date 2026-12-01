@@ -1,5 +1,5 @@
 [Unit]
-After=mnt-documents.mount
+RequiresMountsFor=/mnt/documents
 
 [Container]
 Image=docker.io/jellyfin/jellyfin:latest
@@ -7,6 +7,7 @@ ContainerName=jellyfin
 User=1000:984
 PublishPort=127.0.0.1:8096:8096
 Volume=/var/lib/jellyfin/config:/config
+Volume=/mnt/documents/backups/jellyfin/archives:/config/data/backups
 Volume=/var/lib/jellyfin/cache:/cache
 Volume=/mnt/documents/multimedia:/media:ro
 Volume=/etc/localtime:/etc/localtime:ro

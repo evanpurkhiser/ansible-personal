@@ -32,6 +32,9 @@ Notify=healthy
 
 [Service]
 ExecStartPre=/usr/bin/psst browser install
+MemoryHigh=4G
+MemoryMax=6G
+OOMPolicy=kill
 Restart=on-failure
 RestartSec=5
 TimeoutStartSec=300

@@ -9,17 +9,9 @@
     group: users
     mode: "0755"
 
-- name: Ensure Jellyfin backup directory is private
+- name: Ensure Jellyfin backup directory is writable by the container
   ansible.builtin.file:
     path: /mnt/documents/backups/jellyfin
-    state: directory
-    owner: root
-    group: root
-    mode: "0700"
-
-- name: Ensure Jellyfin archive directory is writable by the container
-  ansible.builtin.file:
-    path: /mnt/documents/backups/jellyfin/archives
     state: directory
     owner: evan
     group: users

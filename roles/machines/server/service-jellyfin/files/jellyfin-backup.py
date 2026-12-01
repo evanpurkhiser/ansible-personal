@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
-BACKUP_DIRECTORY = Path("/mnt/documents/backups/jellyfin/archives")
+BACKUP_DIRECTORY = Path("/mnt/documents/backups/jellyfin")
 BACKUP_URL = "http://127.0.0.1:8096/Backup/Create"
 
 

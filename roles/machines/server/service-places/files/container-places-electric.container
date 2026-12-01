@@ -1,0 +1,25 @@
+[Unit]
+PartOf=pod-places.service
+Requires=container-places-postgres.service
+After=container-places-postgres.service
+
+[Container]
+Image=docker.io/electricsql/electric@sha256:9b4cebe2d8f51fb3ebaeb156e443ba09deaa7c9e731f146e81f7e48238bae211
+ContainerName=places-electric
+Volume=/var/lib/places/electric:/var/lib/electric
+Environment=DATABASE_URL=postgres://places:places@127.0.0.1:5432/places
+Environment=DATABASE_REQUIRE_SSL=false
+Environment=ELECTRIC_PORT=5189
+Environment=ELECTRIC_INSECURE=true
+Environment=ELECTRIC_STORAGE_DIR=/var/lib/electric
+Notify=healthy
+HealthCmd=curl --fail --silent http://127.0.0.1:5189/v1/health | grep -q '"active"'
+HealthInterval=2s
+HealthTimeout=2s
+Pod=places.pod
+CgroupsMode=no-conmon
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=180

@@ -49,11 +49,6 @@ SECRETS: Secrets = {
         "venmo_token": "op://Private/3pab6f5j6zg5bpw762hq5swe4u/API Token",
         "lunchmoney_token": "op://Private/iyur5zrspndy3j4uxifwa7mj4y/Venmo Auto Cashout API Key",
     },
-    # Venmo Lunchmoney AI
-    "venmo_lunchmoney_ai": {
-        "lunchmoney_token": "op://Private/iyur5zrspndy3j4uxifwa7mj4y/Venmo Lunchmoney AI API Key",
-        "openai_token": "op://Private/fc4edctkopi57hlm476o6r46oq/Venmo Lunchmoney AI API Key",
-    },
     # Private MCP services
     "mcp": {
         "api_token_evan": "op://Private/iyur5zrspndy3j4uxifwa7mj4y/f54yx6atytdesy4k5b3koy7ori/MCP API Key",

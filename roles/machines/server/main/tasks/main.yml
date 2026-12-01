@@ -218,11 +218,6 @@
   ansible.builtin.import_role:
     { name: machines/server/service-venmo-auto-cashout }
 
-- name: Import venmo-lunchmoney-ai role
-  tags: [venmo-lunchmoney-ai]
-  ansible.builtin.import_role:
-    { name: machines/server/service-venmo-lunchmoney-ai }
-
 - name: Import atuin role
   tags: [atuin, atuin-abacus]
   ansible.builtin.import_role: { name: machines/server/service-atuin }

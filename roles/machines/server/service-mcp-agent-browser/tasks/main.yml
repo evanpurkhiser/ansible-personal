@@ -1,0 +1,34 @@
+- name: Ensure agent-browser MCP build directory
+  ansible.builtin.file:
+    path: /var/lib/mcp-agent-browser/build
+    state: directory
+    mode: "0755"
+
+- name: Install agent-browser MCP build context
+  register: mcp_agent_browser_build_context
+  ansible.builtin.copy:
+    src: build/
+    dest: /var/lib/mcp-agent-browser/build/
+    mode: "0644"
+
+- name: Build agent-browser MCP image
+  register: mcp_agent_browser_image_build
+  containers.podman.podman_image:
+    name: localhost/mcp-agent-browser:latest
+    state: build
+    path: /var/lib/mcp-agent-browser/build
+    force: "{{ mcp_proxy_image_build.changed or mcp_agent_browser_build_context.changed }}"
+
+- name: Expose agent-browser MCP
+  ansible.builtin.import_role:
+    name: machines/server/service-mcp-proxy
+  vars:
+    mcp_proxy_name: agent-browser
+    mcp_proxy_port: 9600
+    mcp_proxy_image: localhost/mcp-agent-browser:latest
+    mcp_proxy_backend_image_changed: "{{ mcp_agent_browser_image_build.changed }}"
+    mcp_proxy_backend:
+      command: /usr/local/bin/agent-browser
+      args: [mcp, --config, /etc/agent-browser/mcp.json]
+    mcp_proxy_user_backends:
+      evan: {}

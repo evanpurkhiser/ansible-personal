@@ -266,6 +266,10 @@
   ansible.builtin.import_role:
     { name: machines/server/service-speedtest-monitor }
 
+- name: Import swap activity tasks
+  ansible.builtin.import_tasks: swap-activity.yml
+  tags: [swap-activity]
+
 - name: Import auto-system-update role
   tags: [auto-system-update]
   ansible.builtin.import_role:

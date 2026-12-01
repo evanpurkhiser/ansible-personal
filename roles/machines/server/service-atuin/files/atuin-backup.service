@@ -7,7 +7,7 @@ RequiresMountsFor=/mnt/documents
 [Service]
 ReadWritePaths=/mnt/documents/backups/atuin
 ExecStart=/usr/bin/sentry-cli monitors run ${SENTRY_MONITOR_SLUG} -- \
-  /usr/bin/sh /usr/local/bin/atuin-backup.sh
+  /usr/local/bin/atuin-backup.sh
 
 # Report runs to sentry monitors.
 Environment=SENTRY_MONITOR_SLUG=atuin-backup

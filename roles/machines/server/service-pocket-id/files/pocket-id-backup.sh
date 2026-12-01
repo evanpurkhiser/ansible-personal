@@ -4,7 +4,7 @@ umask 077
 
 data=/var/lib/pocket-id
 location=/mnt/documents/backups/pocket-id
-archive="$location/pocket-id_$(date +'%Y-%m-%d_%H-%M-%S').tar.gz"
+archive="pocket-id_$(date +'%Y-%m-%d_%H-%M-%S').tar.gz"
 staging=$(mktemp -d "$location/.pocket-id.XXXXXX")
 trap 'rm -rf -- "$staging"' EXIT
 
@@ -16,4 +16,5 @@ tar -czf "$staging/backup.tar.gz" \
 	-C "$staging" pocket-id.db \
 	--anchored --exclude='./pocket-id.db' --exclude='./pocket-id.db-*' \
 	-C "$data" .
-mv -T "$staging/backup.tar.gz" "$archive"
+mv -T "$staging/backup.tar.gz" "$location/$archive"
+find "$location" -maxdepth 1 -type f -name 'pocket-id_[0-9]*.tar.gz' ! -name "$archive" -delete

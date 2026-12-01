@@ -61,12 +61,6 @@
     dest: /usr/local/bin/pocket-id-backup.sh
     mode: "0755"
 
-- name: Configure Pocket ID backup retention
-  ansible.builtin.copy:
-    src: pocket-id-backup-tmpfiles.conf
-    dest: /etc/tmpfiles.d/pocket-id-backup.conf
-    mode: "0644"
-
 - name: Install Pocket ID backup service and timer
   ansible.builtin.copy:
     src: "pocket-id-backup.{{ item }}"

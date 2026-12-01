@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Pocket ID to ZFS
+Requires=container-pocket-id.service
+After=container-pocket-id.service
+RequiresMountsFor=/mnt/documents
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pocket-id-backup.sh
+TimeoutStartSec=5min

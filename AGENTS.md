@@ -73,10 +73,10 @@ Available tags: `zfs`, `packages`, `pacsync`, `sshd`, `network`, `hardware`,
 `pam-ssh-agent`, `nfs`, `tailscale`, `nginx`, `transmission`, `hass`,
 `things3-server`, `waitress`, `agent-witness`, `meal-log`, `places`, `mcp-kala`,
 `mcp-wilhelm-archive`, `wilhelm-archive`, `rbl-linkd`, `cueback`,
-`venmo-auto-cashout`, `venmo-lunchmoney-ai`, `atuin`, `podman-auto-update`,
-`zrepl`, `record-file-history`, `purkhiser-bot`, `weekly-report`,
-`speedtest-monitor`, `auto-system-update`, `agent-auth`, `agents-common`,
-`codex`, `clean-macfiles`, `iptorrents-keepalive`
+`venmo-auto-cashout`, `atuin`, `podman-auto-update`, `zrepl`,
+`record-file-history`, `purkhiser-bot`, `weekly-report`, `speedtest-monitor`,
+`auto-system-update`, `agent-auth`, `agents-common`, `codex`, `clean-macfiles`,
+`iptorrents-keepalive`
 
 ---
 

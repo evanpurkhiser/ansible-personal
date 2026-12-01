@@ -134,7 +134,7 @@ EOF
 		auto-system-update.service atuin-backup.service places-backup.service \
 		record-file-history.service speedtest-monitor.service \
 		podman-auto-update.service venmo-auto-cashout.service \
-		venmo-lunchmoney-ai.service clean-macfiles.service \
+		clean-macfiles.service \
 		iptorrents-keepalive.service lego-renew.service; do
 		run systemctl show \
 			--property=Id,LoadState,ActiveState,SubState,Result,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp \

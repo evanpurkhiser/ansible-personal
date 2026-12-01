@@ -9,6 +9,4 @@ set -e
 LOCATION="/mnt/documents/backups/file-history"
 FILE_NAME="$(date +'%Y-%m-%d_%H-%M').txt"
 
-mkdir -p "${LOCATION}"
-
 fd . /mnt/documents | sort | gzip >"${LOCATION}/${FILE_NAME}.gz"

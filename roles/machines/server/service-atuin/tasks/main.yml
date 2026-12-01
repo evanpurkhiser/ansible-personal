@@ -40,19 +40,15 @@
   ansible.builtin.file:
     path: /mnt/documents/backups/atuin
     state: directory
-    mode: "0755"
+    owner: evan
+    group: users
+    mode: "0700"
 
 - name: Install atuin-backup.sh script
   ansible.builtin.copy:
     src: atuin-backup.sh
     dest: /usr/local/bin/
     mode: "0755"
-
-- name: Configure atuin backup retention
-  ansible.builtin.copy:
-    src: atuin-backup-tmpfiles.conf
-    dest: /etc/tmpfiles.d/atuin-backup.conf
-    mode: "0644"
 
 - name: Install atuin-backup timer and service
   notify: Systemd daemon-reload

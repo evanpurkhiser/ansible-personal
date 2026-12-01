@@ -13,7 +13,7 @@
     state: directory
     owner: evan
     group: users
-    mode: "0755"
+    mode: "0700"
 
 - name: Ensure hass configuration
   notify: Restart home-assistant

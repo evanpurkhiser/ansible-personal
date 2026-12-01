@@ -116,6 +116,10 @@
   ansible.builtin.import_tasks: scratch.yml
   tags: [scratch]
 
+- name: Import swap tasks
+  ansible.builtin.import_tasks: swap.yml
+  tags: [swap]
+
 # Services
 - name: Import podman-auto-update role
   tags: [podman-auto-update]

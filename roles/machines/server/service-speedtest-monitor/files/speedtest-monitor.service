@@ -2,7 +2,7 @@
 Description=Record spedtest to speedtest-monitor.json
 
 [Service]
-ExecStart=/usr/bin/sentry-cli monitors run ${SENTRY_MONITOR_SLUG} -- \
+ExecStart=/usr/local/bin/sentry monitor run ${SENTRY_MONITOR_SLUG} -- \
   /usr/bin/sh -c "speedtest --secure --json >> /var/local/speedtest-monitor.json"
 
 # Report runs to sentry monitors.

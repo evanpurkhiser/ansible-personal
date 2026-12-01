@@ -51,10 +51,6 @@
     state: "{{ 'restarted' if pocket_id_quadlet.changed else 'started' }}"
     daemon_reload: true
 
-- name: Install SQLite for Pocket ID backups
-  community.general.pacman:
-    name: sqlite
-
 - name: Install Pocket ID backup script
   ansible.builtin.copy:
     src: pocket-id-backup.sh

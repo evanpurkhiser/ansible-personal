@@ -1,0 +1,11 @@
+[Unit]
+Description=Create a Jellyfin backup
+Requires=container-jellyfin.service
+After=container-jellyfin.service
+RequiresMountsFor=/mnt/documents
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/jellyfin-backup.conf
+ExecStart=/usr/local/bin/jellyfin-backup.py
+TimeoutStartSec=15min

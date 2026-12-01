@@ -106,6 +106,7 @@ EOF
 		/mnt/documents/backups/places \
 		/mnt/documents/backups/pocket-id \
 		/mnt/documents/backups/home-assistant \
+		/mnt/documents/backups/jellyfin \
 		/mnt/documents/backups/file-history; do
 		run bash -o pipefail -c \
 			'printf "Directory: %s\n" "$1"; find "$1" -maxdepth 2 -type f -printf "%T@\t%TY-%Tm-%Td %TH:%TM:%TS\t%s bytes\t%p\n" | sort -nr | head -5' \
@@ -134,6 +135,7 @@ EOF
 	for unit in \
 		auto-system-update.service atuin-backup.service places-backup.service \
 		pocket-id-backup.service \
+		jellyfin-backup.service \
 		record-file-history.service speedtest-monitor.service \
 		podman-auto-update.service venmo-auto-cashout.service \
 		clean-macfiles.service \

@@ -1,0 +1,8 @@
+[Unit]
+Description=NVMe swapfile
+
+[Swap]
+What=/swapfile
+
+[Install]
+WantedBy=swap.target

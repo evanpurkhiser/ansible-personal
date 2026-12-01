@@ -104,6 +104,7 @@ EOF
 	for backup_dir in \
 		/mnt/documents/backups/atuin \
 		/mnt/documents/backups/places \
+		/mnt/documents/backups/pocket-id \
 		/mnt/documents/backups/home-assistant \
 		/mnt/documents/backups/jellyfin \
 		/mnt/documents/backups/file-history; do
@@ -133,6 +134,7 @@ EOF
 	section "Recent scheduled-job results"
 	for unit in \
 		auto-system-update.service atuin-backup.service places-backup.service \
+		pocket-id-backup.service \
 		jellyfin-backup.service \
 		record-file-history.service speedtest-monitor.service \
 		podman-auto-update.service venmo-auto-cashout.service \

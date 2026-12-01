@@ -1,4 +1,4 @@
-FROM docker.io/library/debian:bookworm-slim
+FROM docker.io/library/ubuntu:26.10
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -37,7 +37,8 @@ RUN apt-get update \
 	&& /opt/selkies/bin/pip install --no-cache-dir --only-binary=:all: selkies==2.2.1 \
 	&& printf '%s\n' '{"iceServers":[]}' > /etc/selkies-ice.json \
 	&& dbus-uuidgen --ensure=/etc/machine-id \
-	&& useradd --create-home --uid 1000 --shell /bin/bash browser \
+	&& groupmod --new-name browser ubuntu \
+	&& usermod --login browser --home /home/browser --move-home ubuntu \
 	&& install --directory --owner browser --group browser /home/browser/profile
 
 COPY --chmod=0755 agent-browser-chrome-entrypoint /usr/local/bin/agent-browser-chrome-entrypoint

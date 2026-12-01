@@ -9,6 +9,8 @@ Type=simple
 Environment=SSH_AUTH_SOCK=/run/ssh-agent-proxy.sock
 Environment=CODEX_HOME=/home/evan/.config/codex
 Environment=AGENT_BROWSER_IDLE_TIMEOUT_MS=1800000
+Environment=TMPDIR=/tmp/codex-scratch-%U
+TemporaryFileSystem=/tmp/codex-scratch-%U:rw,nosuid,nodev,size=4G,mode=0700
 ExecStart=/usr/local/libexec/codex/remote-control
 Restart=on-failure
 RestartSec=5s

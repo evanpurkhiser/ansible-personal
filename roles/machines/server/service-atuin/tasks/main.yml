@@ -40,7 +40,9 @@
   ansible.builtin.file:
     path: /mnt/documents/backups/atuin
     state: directory
-    mode: "0755"
+    owner: evan
+    group: users
+    mode: "0700"
 
 - name: Install atuin-backup.sh script
   ansible.builtin.copy:

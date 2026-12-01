@@ -1,11 +1,16 @@
-- name: Ensure Places directories
+- name: Ensure Places data directory
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: /var/lib/places/data
     state: directory
     mode: "0700"
-  loop:
-    - /var/lib/places/data
-    - /mnt/documents/backups/places
+
+- name: Ensure Places backup directory on ZFS
+  ansible.builtin.file:
+    path: /mnt/documents/backups/places
+    state: directory
+    owner: evan
+    group: users
+    mode: "0700"
 
 - name: Install Places configuration
   notify: Restart Places

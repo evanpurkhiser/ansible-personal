@@ -6,7 +6,25 @@
     group: users
     mode: "0755"
 
-- name: Ensure transmission runs as "evan"
+- name: Ensure private Transmission state directory on ZFS
+  ansible.builtin.file:
+    path: /mnt/documents/downloads/.transmission
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Ensure writable Transmission state directories
+  ansible.builtin.file:
+    path: "/mnt/documents/downloads/.transmission/{{ item }}"
+    state: directory
+    owner: evan
+    group: users
+    mode: "0700"
+  loop: [resume, torrents]
+
+- name: Configure the Transmission service
+  register: transmission_service_drop_in
   ansible.builtin.copy:
     src: transmission-user.conf
     dest: /etc/systemd/system/transmission-daemon.service.d/
@@ -29,9 +47,9 @@
   notify: Reload transmission
 
 - name: Enable transmission daemon
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: transmission-daemon
-    state: started
+    state: "{{ 'restarted' if transmission_service_drop_in.changed else 'started' }}"
     enabled: true
     daemon_reload: true
 

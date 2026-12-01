@@ -2,6 +2,7 @@
 
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
@@ -25,32 +26,25 @@ def create_backup() -> Path:
         return BACKUP_DIRECTORY / Path(json.load(response)["Path"]).name
 
 
-def completed_archives() -> list[Path]:
-    archives = {}
-    for path in BACKUP_DIRECTORY.glob("jellyfin-backup-*.zip"):
-        try:
-            with ZipFile(path) as archive:
-                archive.getinfo("manifest.json")
-            archives[path] = path.stat().st_mtime_ns
-        except (BadZipFile, KeyError, FileNotFoundError):
-            # An in-progress dashboard backup may not have its manifest yet.
-            continue
-
-    return sorted(archives, key=archives.__getitem__, reverse=True)
-
-
 def main() -> None:
     created = create_backup()
-    archives = completed_archives()
-    if created not in archives:
+    try:
+        with ZipFile(created) as archive:
+            archive.getinfo("manifest.json")
+    except (BadZipFile, KeyError, FileNotFoundError) as error:
         raise RuntimeError(
             f"Jellyfin backup {created.name} is missing or incomplete on ZFS"
-        )
+        ) from error
 
-    for archive in archives[2:]:
-        archive.unlink(missing_ok=True)
+    # The scheduled filename keeps dashboard-created archives outside pruning.
+    timestamp = datetime.strptime(created.name, "jellyfin-backup-%Y%m%d%H%M%S.zip")
+    current = created.with_name(f"jellyfin_{timestamp:%Y-%m-%d_%H-%M-%S}.zip")
+    created.replace(current)
+    for archive in BACKUP_DIRECTORY.glob("jellyfin_[0-9]*.zip"):
+        if archive != current:
+            archive.unlink(missing_ok=True)
 
-    print(f"Created {created.name}")
+    print(f"Created {current.name}")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ ContainerName=jellyfin
 User=1000:984
 # Host render group
 GroupAdd=989
-AddDevice=/dev/dri/by-path/pci-0000:00:02.0-render:/dev/dri/renderD128
+AddDevice=/dev/dri/renderD128
 PublishPort=127.0.0.1:8096:8096
 Volume=/var/lib/jellyfin/config:/config
 Volume=/mnt/documents/backups/jellyfin:/config/data/backups

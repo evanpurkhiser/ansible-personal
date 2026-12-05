@@ -120,6 +120,27 @@
   ansible.builtin.import_tasks: swap.yml
   tags: [swap]
 
+- name: Install Sentry CLI for cron monitors
+  tags:
+    - packages
+    - atuin
+    - atuin-abacus
+    - auto-system-update
+    - clean-macfiles
+    - podman-auto-update
+    - record-file-history
+    - speedtest-monitor
+    - venmo-auto-cashout
+    - weekly-report
+  become: true
+  ansible.builtin.get_url:
+    url: https://github.com/getsentry/toolkit/releases/download/cli%400.51.0/sentry-linux-x64
+    checksum: sha256:c948089b40df2804ff12e3eed24ac083fb9994067dbf825454aea303b8974f9a
+    dest: /usr/local/bin/sentry
+    owner: root
+    group: root
+    mode: '0755'
+
 # Services
 - name: Import podman-auto-update role
   tags: [podman-auto-update]

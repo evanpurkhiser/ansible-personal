@@ -5,7 +5,7 @@ RequiresMountsFor=/mnt/documents
 [Service]
 ReadOnlyPaths=/mnt/documents
 ReadWritePaths=/mnt/documents/backups/file-history
-ExecStart=/usr/bin/sentry-cli monitors run ${SENTRY_MONITOR_SLUG} -- \
+ExecStart=/usr/local/bin/sentry monitor run ${SENTRY_MONITOR_SLUG} -- \
   /usr/bin/sh /usr/local/bin/record-file-history.sh
 
 # Report runs to sentry monitors.

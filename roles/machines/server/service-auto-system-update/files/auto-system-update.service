@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 TimeoutStartSec=900s
-ExecStart=/usr/bin/sentry-cli monitors run ${SENTRY_MONITOR_SLUG} -- \
+ExecStart=/usr/local/bin/sentry monitor run ${SENTRY_MONITOR_SLUG} -- \
   /usr/local/bin/auto-system-update.sh
 
 # Report runs to sentry monitors

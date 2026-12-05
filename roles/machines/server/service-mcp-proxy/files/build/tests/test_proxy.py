@@ -87,6 +87,22 @@ def test_stdio_credentials_are_isolated(monkeypatch):
     assert config == {"command": "lunchmoney-mcp", "env": {"SECRET": "selected-key"}}
 
 
+def test_user_without_a_backend_receives_an_mcp_error(monkeypatch):
+    from types import SimpleNamespace
+
+    from mcp import MCPError
+
+    monkeypatch.setattr(
+        proxy,
+        "get_access_token",
+        lambda: SimpleNamespace(claims={"preferred_username": "unmapped"}),
+    )
+    client = proxy.user_client_factory({"evan": {}})
+
+    with pytest.raises(MCPError, match="No MCP backend for this user"):
+        client()
+
+
 def test_users_route_to_their_own_backend(server, monkeypatch):
     from fastmcp.server.auth import AccessToken
     from fastmcp.server.providers.proxy import ProxyClient

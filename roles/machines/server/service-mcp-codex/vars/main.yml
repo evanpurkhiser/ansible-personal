@@ -1,0 +1,3 @@
+mcp_codex_uid: "{{ ansible_facts.getent_passwd.evan[1] }}"
+mcp_codex_gid: "{{ ansible_facts.getent_passwd.evan[2] }}"
+mcp_codex_daemon_directory: "/tmp/codex-daemon-{{ mcp_codex_uid }}"

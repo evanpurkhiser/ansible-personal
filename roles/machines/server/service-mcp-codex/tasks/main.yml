@@ -1,0 +1,74 @@
+- name: Read Codex account IDs
+  ansible.builtin.getent:
+    database: passwd
+    key: evan
+
+- name: Ensure Codex MCP build directory
+  ansible.builtin.file:
+    path: /var/lib/mcp-codex/build
+    state: directory
+    mode: "0755"
+
+- name: Install Codex MCP build context
+  register: mcp_codex_build_context
+  ansible.builtin.copy:
+    src: build/
+    dest: /var/lib/mcp-codex/build/
+    mode: "0644"
+
+- name: Build Codex MCP image
+  register: mcp_codex_image
+  containers.podman.podman_image:
+    name: localhost/mcp-codex:latest
+    state: build
+    path: /var/lib/mcp-codex/build
+    force: "{{ mcp_proxy_image_build.changed or mcp_codex_build_context.changed }}"
+
+- name: Ensure Codex MCP socket and state directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: evan
+    group: "{{ mcp_codex_gid }}"
+    mode: "0700"
+  loop:
+    - /home/evan/.config/codex/app-server-control
+    - "{{ mcp_codex_daemon_directory }}"
+    - /var/lib/codex-thread-bridge
+
+- name: Create the Codex daemon socket directory at boot
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/codex-daemon.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      d {{ mcp_codex_daemon_directory }} 0700 evan {{ mcp_codex_gid }} -
+
+- name: Expose Codex MCP
+  ansible.builtin.import_role:
+    name: machines/server/service-mcp-proxy
+  vars:
+    mcp_proxy_name: codex
+    mcp_proxy_port: 9600
+    mcp_proxy_image: localhost/mcp-codex:latest
+    mcp_proxy_backend_image_changed: "{{ mcp_codex_image.changed }}"
+    mcp_proxy_user_backends:
+      evan:
+        command: /sbin/su-exec
+        args:
+          - "{{ mcp_codex_uid }}:{{ mcp_codex_gid }}"
+          - /opt/codex-thread-bridge/.venv/bin/codex-thread-bridge
+          - --socket
+          - /home/evan/.config/codex/app-server-control/app-server-control.sock
+          - --state-dir
+          - /state
+        env:
+          HOME: /home/evan
+    # The socket alias points into /tmp. Mount both directories so daemon
+    # restarts can replace the socket without invalidating the bind mounts.
+    mcp_proxy_volumes:
+      - /home/evan/.config/codex/app-server-control:/home/evan/.config/codex/app-server-control:ro
+      - "{{ mcp_codex_daemon_directory }}:{{ mcp_codex_daemon_directory }}:ro"
+      - /home/evan/workspace:/home/evan/workspace
+      - /var/lib/codex-thread-bridge:/state

@@ -155,6 +155,7 @@
     - mcp
     - hass
     - mcp-build-tools
+    - mcp-codex
     - mcp-jellyfin
     - mcp-lunchmoney
     - mcp-kala
@@ -193,6 +194,11 @@
   tags: [mcp, mcp-build-tools]
   ansible.builtin.import_role:
     { name: machines/server/service-mcp-build-tools }
+
+- name: Import Codex MCP role
+  tags: [mcp, mcp-codex]
+  ansible.builtin.import_role:
+    { name: machines/server/service-mcp-codex }
 
 - name: Import waitress role
   tags: [waitress]

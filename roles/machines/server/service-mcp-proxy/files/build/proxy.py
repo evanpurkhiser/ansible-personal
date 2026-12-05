@@ -12,7 +12,6 @@ from fastmcp.server.auth.oidc_proxy import OIDCProxy
 from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.providers.proxy import ProxyClient, ProxyProvider
 from mcp import MCPError
-from mcp.types import ErrorData
 
 
 def backend_client(backend):
@@ -57,9 +56,7 @@ def user_client_factory(backends):
         username = token.claims.get("preferred_username") if token else None
         backend = backends.get(username)
         if backend is None:
-            raise MCPError(
-                ErrorData(code=-32000, message="No MCP backend for this user")
-            )
+            raise MCPError(code=-32000, message="No MCP backend for this user")
 
         return backend_client(backend)
 

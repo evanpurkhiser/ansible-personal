@@ -46,6 +46,7 @@
     state: >-
       {{ 'restarted'
          if mcp_proxy_quadlet.changed or mcp_proxy_config.changed or mcp_proxy_image_build.changed
+            or mcp_proxy_backend_image_changed | default(false)
          else 'started' }}
     daemon_reload: true
 

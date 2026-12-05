@@ -1,0 +1,63 @@
+- name: Check out Codex thread bridge source
+  register: mcp_codex_source
+  ansible.builtin.git:
+    repo: https://github.com/saidelike/codex-thread-bridge.git
+    dest: /opt/codex-thread-bridge
+    version: 4b5821503f341d86fa8f04cad503f789aab9a404
+    refspec: 4b5821503f341d86fa8f04cad503f789aab9a404
+    depth: 1
+
+- name: Install Codex thread bridge dependencies
+  register: mcp_codex_dependencies
+  when: not ansible_check_mode
+  changed_when: >-
+    mcp_codex_source.changed or
+    'Installed ' in mcp_codex_dependencies.stderr or
+    'Uninstalled ' in mcp_codex_dependencies.stderr
+  ansible.builtin.command:
+    cmd: /usr/bin/uv sync --frozen --no-dev --no-editable --no-managed-python --python /usr/bin/python3
+    chdir: /opt/codex-thread-bridge
+
+- name: Install Codex MCP HTTP entry point
+  register: mcp_codex_entry_point
+  ansible.builtin.copy:
+    src: codex-mcp-http.py
+    dest: /opt/codex-thread-bridge-http.py
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install Codex thread bridge service
+  register: mcp_codex_unit
+  ansible.builtin.copy:
+    src: codex-thread-bridge.service
+    dest: /etc/systemd/system/codex-thread-bridge.service
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Ensure Codex thread bridge is running
+  ansible.builtin.systemd:
+    name: codex-thread-bridge
+    state: >-
+      {{ 'restarted'
+         if mcp_codex_dependencies.changed or mcp_codex_entry_point.changed or mcp_codex_unit.changed
+         else 'started' }}
+    enabled: true
+    daemon_reload: true
+
+- name: Expose Codex MCP
+  ansible.builtin.import_role:
+    name: machines/server/service-mcp-proxy
+  vars:
+    mcp_proxy_name: codex
+    mcp_proxy_port: 9600
+    mcp_proxy_backend:
+      url: http://localhost/mcp
+      socket_path: /run/codex-thread-bridge/mcp.sock
+    mcp_proxy_user_backends:
+      evan: {}
+    mcp_proxy_volumes:
+      - /run/codex-thread-bridge:/run/codex-thread-bridge:ro
+    mcp_proxy_upstream_units:
+      - codex-thread-bridge.service

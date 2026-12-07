@@ -3,18 +3,13 @@
     database: passwd
     key: evan
 
-- name: Ensure Codex MCP build directory
-  ansible.builtin.file:
-    path: /var/lib/mcp-codex/build
-    state: directory
-    mode: "0755"
-
 - name: Install Codex MCP build context
   register: mcp_codex_build_context
   ansible.builtin.copy:
     src: build/
     dest: /var/lib/mcp-codex/build/
     mode: "0644"
+    directory_mode: "0755"
 
 - name: Build Codex MCP image
   register: mcp_codex_image
@@ -32,7 +27,7 @@
     group: "{{ mcp_codex_gid }}"
     mode: "0700"
   loop:
-    - /home/evan/.config/codex/app-server-control
+    - "{{ mcp_codex_control_directory }}"
     - "{{ mcp_codex_daemon_directory }}"
     - /var/lib/codex-thread-bridge
 
@@ -60,7 +55,7 @@
           - "{{ mcp_codex_uid }}:{{ mcp_codex_gid }}"
           - /opt/codex-thread-bridge/.venv/bin/codex-thread-bridge
           - --socket
-          - /home/evan/.config/codex/app-server-control/app-server-control.sock
+          - "{{ mcp_codex_control_directory }}/app-server-control.sock"
           - --state-dir
           - /state
         env:
@@ -68,7 +63,7 @@
     # The socket alias points into /tmp. Mount both directories so daemon
     # restarts can replace the socket without invalidating the bind mounts.
     mcp_proxy_volumes:
-      - /home/evan/.config/codex/app-server-control:/home/evan/.config/codex/app-server-control:ro
+      - "{{ mcp_codex_control_directory }}:{{ mcp_codex_control_directory }}:ro"
       - "{{ mcp_codex_daemon_directory }}:{{ mcp_codex_daemon_directory }}:ro"
       - /home/evan/workspace:/home/evan/workspace
       - /var/lib/codex-thread-bridge:/state

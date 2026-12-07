@@ -3,9 +3,7 @@ FROM localhost/mcp-proxy:latest
 ARG CODEX_THREAD_BRIDGE_REVISION=4b5821503f341d86fa8f04cad503f789aab9a404
 
 RUN apk add --no-cache git su-exec \
-    && git init /opt/codex-thread-bridge \
-    && git -C /opt/codex-thread-bridge fetch --depth=1 \
-        https://github.com/saidelike/codex-thread-bridge.git "${CODEX_THREAD_BRIDGE_REVISION}" \
-    && git -C /opt/codex-thread-bridge checkout --detach FETCH_HEAD \
+    && git clone --depth=1 --revision="${CODEX_THREAD_BRIDGE_REVISION}" \
+        https://github.com/saidelike/codex-thread-bridge.git /opt/codex-thread-bridge \
     && uv --directory /opt/codex-thread-bridge sync --frozen --no-dev --no-editable --no-cache \
     && rm -rf /opt/codex-thread-bridge/.git

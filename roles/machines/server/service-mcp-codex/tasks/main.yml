@@ -48,18 +48,19 @@
     mcp_proxy_port: 9600
     mcp_proxy_image: localhost/mcp-codex:latest
     mcp_proxy_backend_image_changed: "{{ mcp_codex_image.changed }}"
+    mcp_proxy_backend:
+      command: /sbin/su-exec
+      args:
+        - "{{ mcp_codex_uid }}:{{ mcp_codex_gid }}"
+        - /opt/codex-thread-bridge/.venv/bin/codex-thread-bridge
+        - --socket
+        - "{{ mcp_codex_control_directory }}/app-server-control.sock"
+        - --state-dir
+        - /state
+      env:
+        HOME: /home/evan
     mcp_proxy_user_backends:
-      evan:
-        command: /sbin/su-exec
-        args:
-          - "{{ mcp_codex_uid }}:{{ mcp_codex_gid }}"
-          - /opt/codex-thread-bridge/.venv/bin/codex-thread-bridge
-          - --socket
-          - "{{ mcp_codex_control_directory }}/app-server-control.sock"
-          - --state-dir
-          - /state
-        env:
-          HOME: /home/evan
+      evan: {}
     # The socket alias points into /tmp. Mount both directories so daemon
     # restarts can replace the socket without invalidating the bind mounts.
     mcp_proxy_volumes:

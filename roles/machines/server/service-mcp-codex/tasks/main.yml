@@ -31,9 +31,9 @@
     - "{{ mcp_codex_daemon_directory }}"
     - /var/lib/codex-thread-bridge
 
-- name: Create the Codex daemon socket directory at boot
+- name: Prepare the Codex MCP socket mount at boot
   ansible.builtin.copy:
-    dest: /etc/tmpfiles.d/codex-daemon.conf
+    dest: /etc/tmpfiles.d/mcp-codex.conf
     owner: root
     group: root
     mode: "0644"

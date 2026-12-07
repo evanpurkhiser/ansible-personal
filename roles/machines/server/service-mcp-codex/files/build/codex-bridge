@@ -2,5 +2,5 @@
 
 exec /sbin/su-exec "${CODEX_BRIDGE_USER:?}" /usr/bin/env HOME=/home/evan \
 	/opt/codex-thread-bridge/.venv/bin/codex-thread-bridge \
-	--socket /run/codex-app-server/app-server-control.sock \
-	--state-dir /state
+	--socket "${CODEX_BRIDGE_SOCKET:?}" \
+	--state-dir "${CODEX_BRIDGE_STATE_DIR:?}"

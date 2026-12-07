@@ -52,6 +52,8 @@
       command: /usr/local/bin/codex-bridge
       env:
         CODEX_BRIDGE_USER: "{{ mcp_codex_uid }}:{{ mcp_codex_gid }}"
+        CODEX_BRIDGE_SOCKET: /run/codex-app-server/app-server-control.sock
+        CODEX_BRIDGE_STATE_DIR: /state
     mcp_proxy_user_backends:
       evan: {}
     # The socket alias points into /tmp. Mount both directories so daemon

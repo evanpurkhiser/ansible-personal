@@ -7,3 +7,6 @@ RUN apk add --no-cache git su-exec \
         https://github.com/saidelike/codex-thread-bridge.git /opt/codex-thread-bridge \
     && uv --directory /opt/codex-thread-bridge sync --frozen --no-dev --no-editable --no-cache \
     && rm -rf /opt/codex-thread-bridge/.git
+
+COPY codex-bridge /usr/local/bin/codex-bridge
+RUN chmod 0755 /usr/local/bin/codex-bridge

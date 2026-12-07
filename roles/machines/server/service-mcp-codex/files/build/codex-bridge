@@ -1,0 +1,6 @@
+#!/bin/sh
+
+exec /sbin/su-exec "${CODEX_BRIDGE_USER:?}" /usr/bin/env HOME=/home/evan \
+	/opt/codex-thread-bridge/.venv/bin/codex-thread-bridge \
+	--socket /run/codex-app-server/app-server-control.sock \
+	--state-dir /state

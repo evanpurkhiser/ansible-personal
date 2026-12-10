@@ -1,0 +1,11 @@
+[Pod]
+PodName=karakeep
+ServiceName=pod-karakeep
+PublishPort=127.0.0.1:9042:3000
+ExitPolicy=continue
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,99 @@
+- name: Ensure Karakeep directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - /etc/karakeep
+    - /var/lib/karakeep/meilisearch
+    - /mnt/documents/backups/karakeep
+
+- name: Ensure Karakeep data directory
+  ansible.builtin.file:
+    path: /var/lib/karakeep/data
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0700"
+
+- name: Generate Karakeep service secrets
+  no_log: true
+  ansible.builtin.copy:
+    content: |
+      {{ item.key }}={{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['hexdigits']) }}
+    dest: "/etc/karakeep/{{ item.file }}.env"
+    mode: "0600"
+    force: false
+  loop:
+    - { file: web, key: NEXTAUTH_SECRET }
+    - { file: meilisearch, key: MEILI_MASTER_KEY }
+  notify: Restart Karakeep
+
+- name: Save Karakeep MCP API key
+  when: karakeep_mcp_api_key | default('') | trim | length > 0
+  no_log: true
+  ansible.builtin.copy:
+    content: "{{ karakeep_mcp_api_key | trim }}\n"
+    dest: /etc/karakeep/mcp-api-key
+    mode: "0600"
+
+- name: Check for Karakeep MCP API key
+  ansible.builtin.stat:
+    path: /etc/karakeep/mcp-api-key
+  register: karakeep_mcp_key
+
+- name: Install Karakeep Quadlets
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /etc/containers/systemd/
+    mode: "0644"
+  loop:
+    - karakeep.pod
+    - container-karakeep-chrome.container
+    - container-karakeep-meilisearch.container
+    - container-karakeep.container
+  notify: Restart Karakeep
+
+- name: Configure Karakeep signups
+  ansible.builtin.copy:
+    content: |
+      DISABLE_SIGNUPS={{ karakeep_mcp_key.stat.exists | ternary('true', 'false') }}
+    dest: /etc/karakeep/auth.env
+    mode: "0600"
+  notify: Restart Karakeep
+
+- name: Start Karakeep pod
+  ansible.builtin.systemd:
+    name: pod-karakeep.service
+    state: started
+    daemon_reload: true
+
+- name: Expose Karakeep internally
+  internal_service:
+    name: karakeep
+    local_port: 9042
+  notify: Reload nginx
+
+- name: Install Karakeep backup script
+  ansible.builtin.copy:
+    src: karakeep-backup.sh
+    dest: /usr/local/bin/
+    mode: "0755"
+
+- name: Install Karakeep backup units
+  ansible.builtin.copy:
+    src: "karakeep-backup.{{ item }}"
+    dest: /etc/systemd/system/
+    mode: "0644"
+  loop: [timer, service]
+
+- name: Enable Karakeep backup timer
+  ansible.builtin.systemd:
+    name: karakeep-backup.timer
+    daemon_reload: true
+    enabled: true
+    state: started
+
+- name: Configure Karakeep MCP
+  when: karakeep_mcp_key.stat.exists
+  ansible.builtin.import_tasks: mcp.yml

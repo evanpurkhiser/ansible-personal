@@ -1,0 +1,10 @@
+- name: Restart Karakeep
+  ansible.builtin.systemd:
+    name: pod-karakeep.service
+    daemon_reload: true
+    state: restarted
+
+- name: Restart Karakeep MCP
+  ansible.builtin.systemd:
+    name: container-mcp-karakeep.service
+    state: restarted

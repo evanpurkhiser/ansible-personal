@@ -1,0 +1,22 @@
+[Unit]
+PartOf=pod-karakeep.service
+After=container-karakeep-chrome.service container-karakeep-meilisearch.service
+
+[Container]
+Image=ghcr.io/karakeep-app/karakeep:0.36.0
+ContainerName=karakeep
+Pod=karakeep.pod
+CgroupsMode=no-conmon
+Volume=/var/lib/karakeep/data:/data
+EnvironmentFile=/etc/karakeep/web.env
+EnvironmentFile=/etc/karakeep/meilisearch.env
+EnvironmentFile=/etc/karakeep/auth.env
+Environment=DATA_DIR=/data
+Environment=NEXTAUTH_URL=https://karakeep.prk.network
+Environment=MEILI_ADDR=http://127.0.0.1:7700
+Environment=BROWSER_WEB_URL=http://127.0.0.1:9222
+StopTimeout=60
+
+[Service]
+Restart=always
+TimeoutStartSec=300

@@ -1,0 +1,20 @@
+[Unit]
+Description=Issue or renew the Places TLS certificate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=lego-places
+StateDirectoryMode=0700
+LoadCredential=cloudflare-dns-api-token:/etc/lego-cloudflare.token
+Environment=CF_DNS_API_TOKEN_FILE=%d/cloudflare-dns-api-token
+UMask=0077
+ExecStart=/usr/local/bin/lego run \
+  --path ${STATE_DIRECTORY} \
+  --email evanpurkhiser@gmail.com \
+  --accept-tos \
+  --dns cloudflare \
+  --dns.propagation.disable-rns \
+  --domains places.prk.network
+ExecStartPost=/usr/bin/systemctl reload-or-try-restart nginx.service

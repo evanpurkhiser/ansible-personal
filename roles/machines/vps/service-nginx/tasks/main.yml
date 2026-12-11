@@ -1,0 +1,98 @@
+- name: Install nginx
+  ansible.builtin.apt:
+    name: nginx
+    policy_rc_d: 101
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Download pinned lego release
+  ansible.builtin.get_url:
+    url: https://github.com/go-acme/lego/releases/download/v5.8.1/lego_v5.8.1_linux_amd64.tar.gz
+    checksum: sha256:0f0c1448b100e240772077bb426d268120eaf68082744349b65c9aae1bb4f005
+    dest: /var/cache/lego_v5.8.1_linux_amd64.tar.gz
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install upstream lego
+  ansible.builtin.unarchive:
+    src: /var/cache/lego_v5.8.1_linux_amd64.tar.gz
+    dest: /usr/local/bin
+    remote_src: true
+    include: [lego]
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Disable Ubuntu default nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload VPS nginx
+
+- name: Install lego Cloudflare credentials
+  no_log: true
+  ansible.builtin.copy:
+    dest: /etc/lego-cloudflare.token
+    content: "{{ nginx.cloudflare_dns_api_token }}\n"
+    mode: "0600"
+
+- name: Install Places certificate units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - lego-places.service
+    - lego-places.timer
+
+- name: Check Places certificate
+  ansible.builtin.stat:
+    path: /var/lib/lego-places/certificates/places.prk.network.crt
+  register: service_nginx_places_certificate
+
+- name: Obtain Places certificate
+  when: not service_nginx_places_certificate.stat.exists
+  ansible.builtin.systemd_service:
+    name: lego-places.service
+    state: started
+    daemon_reload: true
+
+- name: Install Places nginx site
+  ansible.builtin.template:
+    src: places.conf.j2
+    dest: /etc/nginx/conf.d/places.conf
+    mode: "0644"
+  notify: Reload VPS nginx
+
+- name: Install nginx Tailscale ordering
+  ansible.builtin.file:
+    path: /etc/systemd/system/nginx.service.d
+    state: directory
+    mode: "0755"
+
+- name: Configure nginx to wait for Tailscale
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/nginx.service.d/tailscale.conf
+    content: |
+      [Unit]
+      Wants=tailscaled.service
+      After=tailscaled.service
+
+      [Service]
+      Restart=on-failure
+      RestartSec=5s
+    mode: "0644"
+
+- name: Enable nginx
+  ansible.builtin.systemd_service:
+    name: nginx.service
+    daemon_reload: true
+    enabled: true
+    state: started
+
+- name: Enable Places certificate renewal
+  ansible.builtin.systemd_service:
+    name: lego-places.timer
+    enabled: true
+    state: started

@@ -1,0 +1,29 @@
+- name: Install Podman
+  ansible.builtin.apt:
+    name: podman
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure Quadlet configuration directory
+  ansible.builtin.file:
+    path: /etc/containers/systemd
+    state: directory
+    mode: "0755"
+
+- name: Install Places runtime
+  ansible.builtin.import_role:
+    name: machines/server/service-places
+    tasks_from: runtime
+
+- name: Apply Places configuration changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Load Places units
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
+- name: Ensure Places services are running
+  ansible.builtin.systemd_service:
+    name: "container-places-{{ item }}.service"
+    state: started
+  loop: [postgres, electric, server, worker]

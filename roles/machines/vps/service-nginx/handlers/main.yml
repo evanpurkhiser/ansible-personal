@@ -1,0 +1,4 @@
+- name: Reload VPS nginx
+  ansible.builtin.systemd_service:
+    name: nginx.service
+    state: reloaded

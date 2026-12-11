@@ -1,0 +1,5 @@
+# Manages: Ubuntu Linux on a DigitalOcean Droplet.
+
+- name: VPS
+  hosts: vps
+  roles: [machines/vps/main]

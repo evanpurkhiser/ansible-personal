@@ -30,7 +30,7 @@
     name: machines/server/service-mcp-proxy
   vars:
     mcp_proxy_name: karakeep
-    mcp_proxy_port: 9600
+    mcp_proxy_port: 9602
     mcp_proxy_image: localhost/mcp-karakeep:latest
     mcp_proxy_backend:
       command: /usr/bin/node

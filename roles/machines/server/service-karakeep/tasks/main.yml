@@ -30,10 +30,12 @@
   notify: Restart Karakeep
 
 - name: Save Karakeep MCP API key
-  when: karakeep_mcp_api_key | default('') | trim | length > 0
+  vars:
+    karakeep_api_key: "{{ karakeep_mcp_api_key | default(mcp.karakeep_api_key | default('')) | trim }}"
+  when: karakeep_api_key | length > 0
   no_log: true
   ansible.builtin.copy:
-    content: "{{ karakeep_mcp_api_key | trim }}\n"
+    content: "{{ karakeep_api_key }}\n"
     dest: /etc/karakeep/mcp-api-key
     mode: "0600"
 

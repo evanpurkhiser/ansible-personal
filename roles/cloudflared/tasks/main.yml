@@ -1,0 +1,30 @@
+- name: Install cloudflared
+  ansible.builtin.package:
+    name: cloudflared
+    state: present
+
+- name: Install Cloudflare Tunnel token
+  ansible.builtin.copy:
+    content: "{{ cloudflared_tunnel_token | trim }}\n"
+    dest: /etc/cloudflared.token
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart cloudflared
+
+- name: Install cloudflared service
+  ansible.builtin.copy:
+    src: cloudflared.service
+    dest: /etc/systemd/system/cloudflared.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart cloudflared
+
+- name: Enable cloudflared service
+  ansible.builtin.systemd_service:
+    name: cloudflared.service
+    daemon_reload: true
+    enabled: true
+    state: started

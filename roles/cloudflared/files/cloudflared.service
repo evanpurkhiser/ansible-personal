@@ -1,0 +1,14 @@
+[Unit]
+Description=Cloudflare Tunnel connector
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+LoadCredential=tunnel-token:/etc/cloudflared.token
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate run --token-file %d/tunnel-token
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

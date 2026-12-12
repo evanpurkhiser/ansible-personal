@@ -56,7 +56,7 @@
 - name: Configure Karakeep signups
   ansible.builtin.copy:
     content: |
-      DISABLE_SIGNUPS={{ karakeep_mcp_key.stat.exists | ternary('true', 'false') }}
+      DISABLE_SIGNUPS=true
     dest: /etc/karakeep/auth.env
     mode: "0600"
   notify: Restart Karakeep

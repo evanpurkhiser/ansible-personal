@@ -1,0 +1,5 @@
+FROM ghcr.io/karakeep-app/karakeep-mcp:0.36.0 AS karakeep
+
+FROM localhost/mcp-proxy:latest
+RUN apk add --no-cache nodejs
+COPY --from=karakeep /app/apps/mcp/index.js /usr/local/lib/karakeep-mcp.js

@@ -1,0 +1,67 @@
+- name: Ensure Karakeep directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - /etc/karakeep
+    - /var/lib/karakeep/meilisearch
+    - /mnt/documents/backups/karakeep
+
+- name: Ensure Karakeep data directory
+  ansible.builtin.file:
+    path: /var/lib/karakeep/data
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0700"
+
+- name: Generate Karakeep service secrets
+  no_log: true
+  ansible.builtin.copy:
+    content: |
+      {{ item.key }}={{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['hexdigits']) }}
+    dest: "/etc/karakeep/{{ item.file }}.env"
+    mode: "0600"
+    force: false
+  loop:
+    - { file: web, key: NEXTAUTH_SECRET }
+    - { file: meilisearch, key: MEILI_MASTER_KEY }
+  notify: Restart Karakeep
+
+- name: Install Karakeep Quadlets
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /etc/containers/systemd/
+    mode: "0644"
+  loop:
+    - karakeep.pod
+    - container-karakeep-meilisearch.container
+    - container-karakeep.container
+  notify: Restart Karakeep
+
+- name: Configure Karakeep
+  ansible.builtin.copy:
+    content: |
+      DISABLE_SIGNUPS=true
+    dest: /etc/karakeep/auth.env
+    mode: "0600"
+  notify: Restart Karakeep
+
+- name: Start Karakeep pod
+  ansible.builtin.systemd:
+    name: pod-karakeep.service
+    state: started
+    daemon_reload: true
+
+- name: Expose Karakeep internally
+  internal_service:
+    name: karakeep
+    local_port: 9042
+  notify: Reload nginx
+
+- name: Configure Karakeep backups
+  ansible.builtin.import_tasks: backup.yml
+
+- name: Configure Karakeep MCP
+  ansible.builtin.import_tasks: mcp.yml

@@ -160,6 +160,7 @@
     - mcp-kala
     - mcp-telegram
     - mcp-wilhelm-archive
+    - karakeep
     - places
     - wilhelm-archive
   ansible.builtin.import_role:
@@ -235,6 +236,10 @@
 - name: Import atuin-abacus role
   tags: [atuin-abacus]
   ansible.builtin.import_role: { name: machines/server/service-atuin-abacus }
+
+- name: Import Karakeep role
+  tags: [karakeep]
+  ansible.builtin.import_role: { name: machines/server/service-karakeep }
 
 - name: Import image deployment receiver role
   tags: [deploy-image]

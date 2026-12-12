@@ -1,0 +1,15 @@
+[Unit]
+PartOf=pod-karakeep.service
+
+[Container]
+Image=docker.io/getmeili/meilisearch:v1.55.0
+ContainerName=karakeep-meilisearch
+Pod=karakeep.pod
+CgroupsMode=no-conmon
+Volume=/var/lib/karakeep/meilisearch:/meili_data
+EnvironmentFile=/etc/karakeep/meilisearch.env
+Environment=MEILI_NO_ANALYTICS=true
+
+[Service]
+Restart=always
+TimeoutStartSec=300

@@ -1,5 +1,5 @@
 [Container]
-Image=ghcr.io/pocket-id/pocket-id:latest
+Image=ghcr.io/pocket-id/pocket-id:v2
 ContainerName=pocket-id
 PublishPort=127.0.0.1:1411:1411
 Volume=/var/lib/pocket-id:/app/data

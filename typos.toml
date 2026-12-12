@@ -6,3 +6,7 @@ extend-ignore-identifiers-re = ["^nightime_sleep$"]
 browseable = "browseable"
 exportfs = "exportfs"
 hass = "hass"
+
+[type.opentofu]
+extend-glob = ["*.tf"]
+extend-ignore-re = ['content\s*=\s*"\\"[A-Za-z0-9_-]{43}\\""']

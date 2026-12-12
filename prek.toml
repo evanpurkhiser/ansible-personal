@@ -48,6 +48,7 @@ hooks = [{ id = "zizmor", args = ["--min-severity", "high"], priority = 11 }]
 repo = "local"
 hooks = [
   { id = "ansible-lint", name = "ansible-lint", entry = "env ANSIBLE_LIBRARY=./library ansible-lint", language = "system", types_or = ["jinja", "yaml"], pass_filenames = false, priority = 11 },
+  { id = "tofu-fmt", name = "Format OpenTofu", entry = "mise exec opentofu@latest -- tofu fmt", language = "system", files = '\.(tf|tfvars|tofu)$', priority = 10 },
 ]
 
 [[repos]]

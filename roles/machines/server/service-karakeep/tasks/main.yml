@@ -49,7 +49,6 @@
     mode: "0644"
   loop:
     - karakeep.pod
-    - container-karakeep-chrome.container
     - container-karakeep-meilisearch.container
     - container-karakeep.container
   notify: Restart Karakeep

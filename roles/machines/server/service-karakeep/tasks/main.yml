@@ -29,21 +29,6 @@
     - { file: meilisearch, key: MEILI_MASTER_KEY }
   notify: Restart Karakeep
 
-- name: Save Karakeep MCP API key
-  vars:
-    karakeep_api_key: "{{ karakeep_mcp_api_key | default(mcp.karakeep_api_key | default('')) | trim }}"
-  when: karakeep_api_key | length > 0
-  no_log: true
-  ansible.builtin.copy:
-    content: "{{ karakeep_api_key }}\n"
-    dest: /etc/karakeep/mcp-api-key
-    mode: "0600"
-
-- name: Check for Karakeep MCP API key
-  ansible.builtin.stat:
-    path: /etc/karakeep/mcp-api-key
-  register: karakeep_mcp_key
-
 - name: Install Karakeep Quadlets
   ansible.builtin.copy:
     src: "{{ item }}"
@@ -55,7 +40,7 @@
     - container-karakeep.container
   notify: Restart Karakeep
 
-- name: Configure Karakeep signups
+- name: Configure Karakeep
   ansible.builtin.copy:
     content: |
       DISABLE_SIGNUPS=true
@@ -75,26 +60,8 @@
     local_port: 9042
   notify: Reload nginx
 
-- name: Install Karakeep backup script
-  ansible.builtin.copy:
-    src: karakeep-backup.sh
-    dest: /usr/local/bin/
-    mode: "0755"
-
-- name: Install Karakeep backup units
-  ansible.builtin.copy:
-    src: "karakeep-backup.{{ item }}"
-    dest: /etc/systemd/system/
-    mode: "0644"
-  loop: [timer, service]
-
-- name: Enable Karakeep backup timer
-  ansible.builtin.systemd:
-    name: karakeep-backup.timer
-    daemon_reload: true
-    enabled: true
-    state: started
+- name: Configure Karakeep backups
+  ansible.builtin.import_tasks: backup.yml
 
 - name: Configure Karakeep MCP
-  when: karakeep_mcp_key.stat.exists
   ansible.builtin.import_tasks: mcp.yml

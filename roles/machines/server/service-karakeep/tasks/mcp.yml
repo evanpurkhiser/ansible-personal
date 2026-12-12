@@ -1,9 +1,3 @@
-- name: Read Karakeep MCP API key
-  no_log: true
-  ansible.builtin.slurp:
-    src: /etc/karakeep/mcp-api-key
-  register: karakeep_mcp_credentials
-
 - name: Ensure Karakeep MCP build directory
   ansible.builtin.file:
     path: /var/lib/mcp-karakeep/build
@@ -40,4 +34,4 @@
     mcp_proxy_user_backends:
       evan:
         env:
-          KARAKEEP_API_KEY: "{{ karakeep_mcp_credentials.content | b64decode | trim }}"
+          KARAKEEP_API_KEY: "{{ mcp.karakeep_api_key }}"

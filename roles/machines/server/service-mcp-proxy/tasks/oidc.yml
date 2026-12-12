@@ -17,7 +17,7 @@
   retries: 10
   delay: 1
   ansible.builtin.uri:
-    url: "http://127.0.0.1:1411/api/oidc/clients/{{ mcp_proxy_client.id }}"
+    url: "http://127.0.0.1:1411/api/admin/clients/{{ mcp_proxy_client.id }}"
     headers:
       X-API-KEY: "{{ mcp_proxy_api_key.content | b64decode | trim }}"
     status_code: [200, 404]
@@ -31,11 +31,13 @@
   changed_when: true
   ansible.builtin.uri:
     url: >-
-      http://127.0.0.1:1411/api/oidc/clients{{
+      http://127.0.0.1:1411/api/admin/clients{{
       '' if mcp_proxy_existing_client.status == 404 else '/' ~ mcp_proxy_client.id }}
-    method: "{{ 'POST' if mcp_proxy_existing_client.status == 404 else 'PUT' }}"
+    method: "{{ 'POST' if mcp_proxy_existing_client.status == 404 else 'PATCH' }}"
     headers:
       X-API-KEY: "{{ mcp_proxy_api_key.content | b64decode | trim }}"
     body_format: json
-    body: "{{ mcp_proxy_client }}"
+    body: >-
+      {{ mcp_proxy_client if mcp_proxy_existing_client.status == 404 else
+         mcp_proxy_client | dict2items | rejectattr('key', 'equalto', 'id') | items2dict }}
     status_code: [200, 201]

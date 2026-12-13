@@ -45,7 +45,7 @@ SECRETS: Secrets = {
         "cloudflare_dns_api_token": "op://Private/z7qz2rxy6rb4xphfzmktsnauv4/prk.network letsencrypt DNS-01/token",
     },
     "cloudflare_tunnel": {
-        "server": "op://Private/z7qz2rxy6rb4xphfzmktsnauv4/Server Tunnel Token",
+        "server": "op://Private/Cloudflare/tunnels/server tunnel key",
     },
     # Venmo auto cashout
     "venmo_auto_cashout": {

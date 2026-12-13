@@ -64,11 +64,9 @@ import {
     "prk.network/dkim"                   = "342946e491516c33c85788f5272890f2"
     "prk.network/spf"                    = "3b6e661a9a2db3c6ff4b487a11b92d3b"
 
-    "prolink.tools/apex"  = "affe36de58de509c0acc123a9dcb9bde"
     "prolink.tools/dkim"  = "679289f7e22ba7c5c0ac392986d6269e"
     "prolink.tools/dmarc" = "ffa5bdcbdf7c11af067f56015356cf69"
     "prolink.tools/spf"   = "23d5c9dfcf9e3df6f7b6df4e5232d110"
-    "prolink.tools/www"   = "c6abf3147fe8b794ae6a8bd1dd8ac29e"
 
     "purkhiser.com/dmarc"                 = "38654b305f8cab6ea4c47a56b613fd4e"
     "purkhiser.com/fastmail_dkim_fm1"     = "7612fc19a774294ac9bb622c08b8b903"

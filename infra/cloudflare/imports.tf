@@ -13,6 +13,24 @@ import {
 }
 
 import {
+  for_each = module.dns.zone_ids
+  to       = module.dns.cloudflare_zone_setting.ssl[each.key]
+  id       = "${each.value}/ssl"
+}
+
+import {
+  for_each = module.dns.zone_ids
+  to       = module.dns.cloudflare_zone_setting.min_tls_version[each.key]
+  id       = "${each.value}/min_tls_version"
+}
+
+import {
+  for_each = module.dns.zone_ids
+  to       = module.dns.cloudflare_zone_dnssec.dnssec[each.key]
+  id       = each.value
+}
+
+import {
   for_each = {
     "eprk.email/dmarc"                 = "1a9ef36551b10763740c3f7ce24e5608"
     "eprk.email/fastmail_dkim_fm1"     = "8214364ab72b4efb74a72d6643485d82"

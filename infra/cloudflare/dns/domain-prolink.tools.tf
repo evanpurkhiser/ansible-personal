@@ -13,13 +13,6 @@ locals {
       proxied = true
     }
 
-    connect = {
-      name    = "connect.prolink.tools"
-      type    = "CNAME"
-      content = "prolink-connect.pages.dev"
-      proxied = true
-    }
-
     www = {
       name    = "www.prolink.tools"
       type    = "CNAME"

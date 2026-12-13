@@ -14,7 +14,8 @@ an empty wildcard DKIM key, and an SPF policy that authorizes no senders.
 
 ## Format and validate
 
-Run these commands from this directory with OpenTofu installed.
+Run `mise install opentofu` to install the repo's pinned OpenTofu version.
+Run these commands from this directory with mise active.
 
 ```sh
 tofu fmt -check -recursive

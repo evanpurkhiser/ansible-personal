@@ -138,6 +138,12 @@
   tags: [nginx]
   ansible.builtin.import_role: { name: machines/server/service-nginx }
 
+- name: Import cloudflared role
+  tags: [cloudflared]
+  ansible.builtin.import_role: { name: cloudflared }
+  vars:
+    cloudflared_tunnel_token: "{{ cloudflare_tunnel.server }}"
+
 - name: Import Pocket ID role
   tags: [pocket-id]
   ansible.builtin.import_role: { name: machines/server/service-pocket-id }

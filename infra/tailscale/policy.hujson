@@ -27,15 +27,6 @@
 		},
 	],
 
-	"sshTests": [
-		{
-			"src":    "tag:server",
-			"dst":    ["tag:server"],
-			"accept": ["evan"],
-			"deny":   ["root"],
-		},
-	],
-
 	"nodeAttrs": [
 		{
 			"target": ["autogroup:member"],

@@ -31,7 +31,7 @@ echo "WAN probes failed. Checking again for 30 minutes."
 deadline=$((SECONDS + 1800))
 renewed=false
 while ((SECONDS < deadline)); do
-  if ! $renewed && wan_has_carrier && [[ -z $(ip -4 route show default dev wan0) ]]; then
+  if [[ $renewed == false ]] && wan_has_carrier && [[ -z $(ip -4 route show default dev wan0) ]]; then
     echo "WAN has carrier but no IPv4 default route. Trying DHCP renewal."
     renewed=true
     timeout 10s networkctl renew wan0 || echo "DHCP renewal command failed"

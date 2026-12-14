@@ -1,6 +1,6 @@
 - name: Expose Build Tools MCP
   ansible.builtin.include_role:
-    name: machines/server/service-mcp-proxy
+    name: services/util-mcp-proxy
   vars:
     mcp_proxy_name: build-tools
     mcp_proxy_port: 9599

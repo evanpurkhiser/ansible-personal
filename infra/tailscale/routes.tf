@@ -1,10 +1,10 @@
 locals {
-  exit_nodes = toset(["server.tail81df.ts.net", "vps.tail81df.ts.net"])
+  exit_nodes = toset(["server", "vps"])
 }
 
 data "tailscale_device" "exit_node" {
   for_each = local.exit_nodes
-  name     = each.key
+  hostname = each.key
 }
 
 resource "tailscale_device_subnet_routes" "exit_node" {

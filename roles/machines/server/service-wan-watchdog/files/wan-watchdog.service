@@ -1,0 +1,9 @@
+[Unit]
+Description=Recover from sustained WAN connectivity loss
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wan-watchdog
+StateDirectory=wan-watchdog
+StateDirectoryMode=0700
+TimeoutStartSec=33min

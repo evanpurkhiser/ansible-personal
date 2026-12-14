@@ -1,0 +1,19 @@
+- name: Install WAN watchdog script
+  ansible.builtin.copy:
+    src: wan-watchdog.sh
+    dest: /usr/local/bin/wan-watchdog
+    mode: "0755"
+
+- name: Install WAN watchdog timer and service
+  loop: [timer, service]
+  ansible.builtin.copy:
+    src: wan-watchdog.{{ item }}
+    dest: /etc/systemd/system/
+    mode: "0644"
+
+- name: Enable WAN watchdog timer
+  ansible.builtin.systemd_service:
+    name: wan-watchdog.timer
+    daemon_reload: true
+    enabled: true
+    state: started

@@ -134,6 +134,10 @@
   tags: [tailscale]
   ansible.builtin.import_role: { name: machines/server/service-tailscale }
 
+- name: Import WAN watchdog role
+  tags: [wan-watchdog]
+  ansible.builtin.import_role: { name: machines/server/service-wan-watchdog }
+
 - name: Import nginx role
   tags: [nginx]
   ansible.builtin.import_role: { name: machines/server/service-nginx }

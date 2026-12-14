@@ -1,0 +1,8 @@
+[Unit]
+Description=Check WAN connectivity hourly
+
+[Timer]
+OnCalendar=hourly
+
+[Install]
+WantedBy=timers.target

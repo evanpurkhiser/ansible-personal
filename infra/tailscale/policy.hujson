@@ -1,0 +1,73 @@
+{
+	// Declare static groups of users. Use autogroups for all users or users with a specific role.
+	// "groups": {
+	//   "group:example": ["alice@example.com", "bob@example.com"],
+	// },
+
+	// Define the tags which can be applied to devices and by which users.
+	"tagOwners": {
+		"tag:connector": ["autogroup:admin"],
+		"tag:server":    ["autogroup:member"],
+	},
+
+	// Define access control lists for users, groups, autogroups, tags,
+	// Tailscale IP addresses, and subnet ranges.
+	"acls": [],
+
+	// Define users and devices that can use Tailscale SSH.
+	"ssh": [
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+		{
+			"action": "check",
+			"src":    ["autogroup:owner"],
+			"dst":    ["tag:server"],
+			"users":  ["evan"],
+		},
+		{
+			"action": "accept",
+			"src":    ["tag:server"],
+			"dst":    ["tag:server"],
+			"users":  ["evan"],
+		},
+	],
+
+	"sshTests": [
+		{
+			"src":    "tag:server",
+			"dst":    ["tag:server"],
+			"accept": ["evan"],
+			"deny":   ["root"],
+		},
+	],
+
+	"nodeAttrs": [
+		{
+			"target": ["autogroup:member"],
+			"attr":   ["funnel"],
+		},
+		// Enable app connector functionality for tagged nodes
+		{
+			"target": ["tag:connector"],
+			"attr":   ["app-connector"],
+		},
+		{
+			"target": ["*"],
+			"app":    {"tailscale.com/app-connectors": []},
+		},
+	],
+
+	"grants": [
+		{
+			"src": ["*"],
+			"dst": ["*"],
+			"ip":  ["*"],
+		},
+	],
+
+	"autoApprovers": {"services": {"svc:*": ["tag:server"]}},
+}

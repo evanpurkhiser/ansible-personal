@@ -1,6 +1,6 @@
 - name: Install WAN watchdog script
   ansible.builtin.copy:
-    src: wan-watchdog
+    src: wan-watchdog.sh
     dest: /usr/local/bin/wan-watchdog
     mode: "0755"
 

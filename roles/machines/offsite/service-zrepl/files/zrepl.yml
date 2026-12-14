@@ -11,9 +11,10 @@ jobs:
   - name: receive_documents_backup
     type: sink
     serve:
-      type: tcp
+      type: tls
       listen: ":29491"
-      clients:
-        # Allow server (100.124.157.144) to push backups
-        "100.124.157.144": "server"
+      client_cns: [server]
+      ca: /etc/zrepl/server.crt
+      cert: /etc/zrepl/offsite.crt
+      key: /etc/zrepl/offsite.key
     root_fs: "tank/backups"

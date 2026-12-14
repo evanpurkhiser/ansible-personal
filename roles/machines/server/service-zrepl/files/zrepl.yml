@@ -8,8 +8,12 @@ jobs:
   - name: push_documents_offsite
     type: push
     connect:
-      type: tcp
-      address: "100.85.21.38:29491"
+      type: tls
+      address: "offsite:29491"
+      server_cn: offsite
+      ca: /etc/zrepl/offsite.crt
+      cert: /etc/zrepl/server.crt
+      key: /etc/zrepl/server.key
     filesystems:
       "documents": true
     snapshotting:

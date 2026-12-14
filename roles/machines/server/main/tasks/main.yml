@@ -174,7 +174,7 @@
     - places
     - wilhelm-archive
   ansible.builtin.import_role:
-    name: machines/server/service-mcp-proxy
+    name: services/util-mcp-proxy
     tasks_from: image
 
 - name: Import home-assistant role

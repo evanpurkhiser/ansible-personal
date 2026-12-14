@@ -80,7 +80,7 @@
 
 - name: Expose Places MCP
   ansible.builtin.import_role:
-    name: machines/server/service-mcp-proxy
+    name: services/util-mcp-proxy
   vars:
     mcp_proxy_name: places
     mcp_proxy_port: 9597

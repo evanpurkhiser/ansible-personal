@@ -246,7 +246,7 @@
 
 - name: Import atuin role
   tags: [atuin, atuin-abacus]
-  ansible.builtin.import_role: { name: machines/server/service-atuin }
+  ansible.builtin.import_tasks: service-atuin.yml
 
 - name: Import atuin-abacus tasks
   tags: [atuin-abacus]

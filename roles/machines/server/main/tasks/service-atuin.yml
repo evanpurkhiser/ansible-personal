@@ -1,0 +1,10 @@
+- name: Import atuin role
+  ansible.builtin.import_role:
+    name: services/service-atuin
+    public: true
+
+- name: Expose atuin internally
+  notify: Reload nginx
+  internal_service:
+    name: atuin
+    local_port: "{{ atuin_port }}"

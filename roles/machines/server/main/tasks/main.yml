@@ -193,7 +193,7 @@
 - name: Import Lunch Money MCP role
   tags: [mcp, mcp-lunchmoney]
   ansible.builtin.import_role:
-    { name: machines/server/service-mcp-lunchmoney }
+    { name: services/service-mcp-lunchmoney }
 
 - name: Import Jellyfin MCP role
   tags: [mcp, mcp-jellyfin]

@@ -194,7 +194,8 @@
 - name: Import Lunch Money MCP role
   tags: [mcp, mcp-lunchmoney]
   ansible.builtin.import_role:
-    { name: services/service-mcp-lunchmoney, public: false }
+    name: services/service-mcp-lunchmoney
+    public: false
 
 - name: Import Jellyfin MCP role
   tags: [mcp, mcp-jellyfin]
@@ -209,7 +210,8 @@
 - name: Import Build Tools MCP role
   tags: [mcp, mcp-build-tools]
   ansible.builtin.import_role:
-    { name: services/service-mcp-build-tools, public: false }
+    name: services/service-mcp-build-tools
+    public: false
 
 - name: Import waitress role
   tags: [waitress]
@@ -243,7 +245,8 @@
 - name: Import venmo-auto-cashout role
   tags: [venmo-auto-cashout]
   ansible.builtin.import_role:
-    { name: services/service-venmo-auto-cashout, public: false }
+    name: services/service-venmo-auto-cashout
+    public: false
 
 - name: Import atuin role
   tags: [atuin, atuin-abacus]

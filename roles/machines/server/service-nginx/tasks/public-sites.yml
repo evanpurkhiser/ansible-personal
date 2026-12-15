@@ -1,10 +1,5 @@
-- name: Install public API locations
-  ansible.builtin.copy:
-    src: api-services.d/
-    dest: /etc/nginx/api-services.d/
-    mode: "0644"
-    directory_mode: "0755"
-  notify: Reload nginx
+- name: Import public API locations
+  ansible.builtin.import_tasks: api-services.yml
 
 - name: Ensure public nginx site configurations
   ansible.builtin.copy:

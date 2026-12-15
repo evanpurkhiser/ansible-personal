@@ -46,11 +46,10 @@ changed:
   type: bool
 """
 
-import os
 import re
-import tempfile
 
 from ansible.module_utils.basic import AnsibleModule
+from ansible.module_utils.nginx_config import write_nginx_config
 
 
 CONFIG_DIR = "/etc/nginx/internal-services.d"
@@ -86,34 +85,6 @@ def render_nginx_config(domain, local_port, http2):
     return re.sub(r"\n{3,}", "\n\n", config)
 
 
-def write_nginx_config(module, name, config):
-    path = os.path.join(CONFIG_DIR, "{}.conf".format(name))
-
-    try:
-        with open(path, encoding="utf-8") as config_file:
-            if config_file.read() == config:
-                return False
-    except FileNotFoundError:
-        pass
-
-    if module.check_mode:
-        return True
-
-    os.makedirs(CONFIG_DIR, mode=0o755, exist_ok=True)
-    descriptor, temporary_path = tempfile.mkstemp(dir=CONFIG_DIR)
-
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as config_file:
-            config_file.write(config)
-        os.chmod(temporary_path, 0o644)
-        os.replace(temporary_path, path)
-    finally:
-        if os.path.exists(temporary_path):
-            os.unlink(temporary_path)
-
-    return True
-
-
 def main():
     module = AnsibleModule(
         argument_spec=dict(
@@ -138,7 +109,7 @@ def main():
         module.fail_json(msg="local_port must be between 1 and 65535")
 
     nginx_config = render_nginx_config(domain, local_port, module.params["http2"])
-    nginx_changed = write_nginx_config(module, name, nginx_config)
+    nginx_changed = write_nginx_config(module, CONFIG_DIR, name, nginx_config)
 
     module.exit_json(changed=nginx_changed)
 

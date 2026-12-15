@@ -247,7 +247,8 @@ class Handler(BaseHTTPRequestHandler):
         self.connection.settimeout(15)
 
     def do_POST(self) -> None:
-        if self.path != "/deploy-image":
+        # Accept the unstripped path while the nginx config rolls out.
+        if self.path not in ("/", "/deploy-image"):
             self.respond(404, "Unknown route")
             return
 

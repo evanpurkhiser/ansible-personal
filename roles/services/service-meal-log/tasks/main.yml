@@ -37,7 +37,7 @@
     mode: "0644"
     content: |
       [Container]
-      PublishPort=127.0.0.1:{{ meal_log_port }}:8888
+      PublishPort=127.0.0.1:{{ expose_port }}:8888
 
 - name: Ensure meal-log container is running
   ansible.builtin.systemd:

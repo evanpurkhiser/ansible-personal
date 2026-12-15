@@ -1,17 +1,17 @@
 - name: Configure meal-log on the home server
   vars:
-    main_meal_log_port: 9006
+    meal_log_port: 9006
   block:
     - name: Import Meal Log role
       ansible.builtin.import_role:
         name: services/service-meal-log
         public: false
       vars:
-        meal_log_port: "{{ main_meal_log_port }}"
+        expose_port: "{{ meal_log_port }}"
 
     - name: Expose Meal Log API
       tags: [nginx]
       external_api:
         path: /meal-log
-        proxy_port: "{{ main_meal_log_port }}"
+        proxy_port: "{{ meal_log_port }}"
       notify: Reload nginx

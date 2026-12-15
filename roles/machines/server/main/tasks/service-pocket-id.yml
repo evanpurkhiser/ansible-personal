@@ -1,0 +1,20 @@
+- name: Install SQLite for Pocket ID backups
+  community.general.pacman:
+    name: sqlite
+
+- name: Import Pocket ID role
+  ansible.builtin.import_role:
+    name: services/service-pocket-id
+    public: false
+  vars:
+    expose_port: "{{ pocket_id_port }}"
+    issuer: "{{ pocket_id_issuer }}"
+
+- name: Install Pocket ID nginx configuration
+  ansible.builtin.template:
+    src: pocket-id.conf.j2
+    dest: /etc/nginx/public-sites.d/pocket-id.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx

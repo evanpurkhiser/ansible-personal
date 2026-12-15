@@ -153,9 +153,9 @@
   vars:
     cloudflared_tunnel_token: "{{ cloudflare_tunnel.server }}"
 
-- name: Import Pocket ID role
+- name: Import Pocket ID tasks
   tags: [pocket-id]
-  ansible.builtin.import_role: { name: machines/server/service-pocket-id }
+  ansible.builtin.import_tasks: service-pocket-id.yml
 
 - name: Import transmission role
   tags: [transmission]

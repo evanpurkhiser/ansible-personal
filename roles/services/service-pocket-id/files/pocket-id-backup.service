@@ -1,8 +1,7 @@
 [Unit]
-Description=Back up Pocket ID to ZFS
+Description=Back up Pocket ID
 Requires=container-pocket-id.service
 After=container-pocket-id.service
-RequiresMountsFor=/mnt/documents
 
 [Service]
 Type=oneshot

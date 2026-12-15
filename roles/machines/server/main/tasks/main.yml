@@ -242,7 +242,7 @@
 - name: Import venmo-auto-cashout role
   tags: [venmo-auto-cashout]
   ansible.builtin.import_role:
-    { name: machines/server/service-venmo-auto-cashout }
+    { name: services/service-venmo-auto-cashout }
 
 - name: Import atuin role
   tags: [atuin, atuin-abacus]

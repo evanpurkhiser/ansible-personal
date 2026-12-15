@@ -288,9 +288,9 @@
   ansible.builtin.import_role:
     { name: machines/server/service-record-file-history }
 
-- name: Import purkhiser-bot role
+- name: Import purkhiser-bot tasks
   tags: [purkhiser-bot]
-  ansible.builtin.import_role: { name: machines/server/service-purkhiser-bot }
+  ansible.builtin.import_tasks: service-purkhiser-bot.yml
 
 - name: Import weekly-report role
   tags: [weekly-report]

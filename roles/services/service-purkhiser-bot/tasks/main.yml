@@ -9,12 +9,12 @@
       TELEGRAM_CHANNEL_APARTMENT=-5529186296
       TELEGRAM_CHANNEL_AGENT_AUTH=-5139292558
       TELEGRAM_CHANNEL_SYSTEM_NOTICES=-722956237
-      PURKHISER_BOT_PORT=9090
+      PURKHISER_BOT_PORT={{ expose_port }}
 
 - name: Install purkhiser-bot.sh script
-  ansible.builtin.copy:
+  ansible.builtin.template:
     src: purkhiser-bot.sh
-    dest: /usr/local/bin/
+    dest: /usr/local/bin/purkhiser-bot.sh
     mode: "0755"
 
 - name: Install purkhiser-bot-server.py
@@ -41,10 +41,3 @@
     state: started
     enabled: true
     daemon_reload: true
-
-- name: Expose purkhiser-bot internally
-  notify: Reload nginx
-  internal_service:
-    name: purkhiser-bot
-    domain: bot
-    local_port: 9090

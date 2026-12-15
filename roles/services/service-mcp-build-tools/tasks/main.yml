@@ -3,7 +3,7 @@
     name: services/util-mcp-proxy
   vars:
     mcp_proxy_name: build-tools
-    mcp_proxy_port: 9599
+    mcp_proxy_port: "{{ mcp_build_tools_port }}"
     mcp_proxy_backend:
       url: https://buildtools.pro/api/mcp
       headers:

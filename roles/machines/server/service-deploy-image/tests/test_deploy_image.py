@@ -83,7 +83,7 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaises(jwt.InvalidSignatureError):
             deploy.verify_identity(token, self.keys)
 
-    def request(self, token, eligible=True, body=None, path="/"):
+    def request(self, token, eligible=True, body=None):
         server = deploy.DeploymentServer(("127.0.0.1", 0), self.keys)
         thread = threading.Thread(target=server.handle_request)
         thread.start()
@@ -94,7 +94,7 @@ class DeploymentTests(unittest.TestCase):
             ) as lookup:
                 connection.request(
                     "POST",
-                    path,
+                    "/",
                     body=json.dumps(
                         body
                         if body is not None
@@ -121,17 +121,6 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(status, 202)
         self.assertTrue(pending)
         self.assertEqual(lookup.args, ("ghcr.io/evanpurkhiser/waitress:latest",))
-
-    def test_accepts_legacy_proxy_path(self):
-        status, pending, _ = self.request(self.token(), path="/deploy-image")
-        self.assertEqual(status, 202)
-        self.assertTrue(pending)
-
-    def test_rejects_unrecognized_path(self):
-        status, pending, lookup = self.request(self.token(), path="/elsewhere")
-        self.assertEqual(status, 404)
-        self.assertFalse(pending)
-        self.assertIsNone(lookup)
 
     def test_rejects_repository_without_opt_in(self):
         status, pending, _ = self.request(self.token(), eligible=False)

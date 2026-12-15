@@ -8,9 +8,3 @@
     mode: "0644"
     directory_mode: "0755"
   notify: Reload nginx
-
-- name: Remove obsolete dots site configuration
-  ansible.builtin.file:
-    path: /etc/nginx/public-sites.d/dots.conf
-    state: absent
-  notify: Reload nginx

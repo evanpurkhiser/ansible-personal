@@ -266,7 +266,9 @@
 
 - name: Import Kala MCP role
   tags: [mcp, mcp-kala]
-  ansible.builtin.import_role: { name: machines/server/service-mcp-kala }
+  ansible.builtin.import_role:
+    name: services/service-mcp-kala
+    public: false
 
 - name: Import Wilhelm Archive role
   tags: [mcp, mcp-wilhelm-archive, wilhelm-archive]

@@ -24,15 +24,15 @@
     name: services/util-mcp-proxy
     public: false
   vars:
-    mcp_proxy_name: karakeep
-    mcp_proxy_port: 9602
-    mcp_proxy_image: localhost/mcp-karakeep:latest
-    mcp_proxy_backend:
+    proxy_name: karakeep
+    proxy_port: 9602
+    proxy_image: localhost/mcp-karakeep:latest
+    proxy_backend:
       command: /usr/bin/node
       args: [/usr/local/lib/karakeep-mcp.js]
       env:
         KARAKEEP_API_ADDR: http://127.0.0.1:9042
-    mcp_proxy_user_backends:
+    proxy_user_backends:
       evan:
         env:
           KARAKEEP_API_KEY: "{{ mcp.karakeep_api_key }}"

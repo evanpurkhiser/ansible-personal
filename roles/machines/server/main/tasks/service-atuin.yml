@@ -3,10 +3,10 @@
     name: services/service-atuin
     public: false
   vars:
-    atuin_port: "{{ main_atuin_port }}"
+    expose_port: "{{ atuin_port }}"
 
 - name: Expose atuin internally
   notify: Reload nginx
   internal_service:
     name: atuin
-    local_port: "{{ main_atuin_port }}"
+    local_port: "{{ atuin_port }}"

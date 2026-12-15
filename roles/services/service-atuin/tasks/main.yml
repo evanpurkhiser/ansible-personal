@@ -39,7 +39,7 @@
     mode: "0644"
     content: |
       [Pod]
-      PublishPort=127.0.0.1:{{ atuin_port }}:8888
+      PublishPort=127.0.0.1:{{ expose_port }}:8888
 
 - name: Ensure atuin services are running
   ansible.builtin.systemd:
@@ -53,7 +53,7 @@
 
 - name: Ensure atuin backup directory
   ansible.builtin.file:
-    path: "{{ atuin_backup_path }}"
+    path: "{{ backup_path }}"
     state: directory
     owner: evan
     group: users
@@ -84,13 +84,13 @@
     dest: /etc/systemd/system/atuin-backup.service.d/10-backup-path.conf
     mode: "0644"
     content: |
-      {% set backup_path = atuin_backup_path | replace('%', '%%') -%}
+      {% set escaped_backup_path = backup_path | replace('%', '%%') -%}
       [Unit]
-      RequiresMountsFor={{ backup_path | to_json(ensure_ascii=false) }}
+      RequiresMountsFor={{ escaped_backup_path | to_json(ensure_ascii=false) }}
 
       [Service]
-      ReadWritePaths={{ backup_path | to_json(ensure_ascii=false) }}
-      Environment={{ ('ATUIN_BACKUP_PATH=' ~ backup_path) | to_json(ensure_ascii=false) }}
+      ReadWritePaths={{ escaped_backup_path | to_json(ensure_ascii=false) }}
+      Environment={{ ('ATUIN_BACKUP_PATH=' ~ escaped_backup_path) | to_json(ensure_ascii=false) }}
 
 - name: Enable atuin-backup timer service
   ansible.builtin.systemd:

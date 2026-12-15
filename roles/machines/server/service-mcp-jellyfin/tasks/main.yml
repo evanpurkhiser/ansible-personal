@@ -23,11 +23,11 @@
     name: services/util-mcp-proxy
     public: false
   vars:
-    mcp_proxy_name: jellyfin
-    mcp_proxy_port: 9593
-    mcp_proxy_image: localhost/mcp-jellyfin:latest
-    mcp_proxy_backend:
+    proxy_name: jellyfin
+    proxy_port: 9593
+    proxy_image: localhost/mcp-jellyfin:latest
+    proxy_backend:
       command: /usr/local/bin/jellyfin-mcp
-    mcp_proxy_environment:
+    proxy_environment:
       JELLYFIN_URL: http://127.0.0.1:8096
       JELLYFIN_API_KEY: "{{ mcp.jellyfin_api_key }}"

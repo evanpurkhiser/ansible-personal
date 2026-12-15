@@ -31,9 +31,9 @@
     name: services/util-mcp-proxy
     public: false
   vars:
-    mcp_proxy_name: wilhelm-archive
-    mcp_proxy_port: 9596
-    mcp_proxy_backend:
+    proxy_name: wilhelm-archive
+    proxy_port: 9596
+    proxy_backend:
       url: http://127.0.0.1:9008/mcp
-    mcp_proxy_upstream_units:
+    proxy_upstream_units:
       - container-wilhelm-archive.service

@@ -6,14 +6,14 @@
     group: root
     mode: "0700"
   loop:
-    - "/etc/mcp-{{ mcp_proxy_name }}"
-    - "/var/lib/mcp-{{ mcp_proxy_name }}"
+    - "/etc/mcp-{{ proxy_name }}"
+    - "/var/lib/mcp-{{ proxy_name }}"
 
 - name: Ensure MCP proxy signing key
   no_log: true
   ansible.builtin.shell:
-    cmd: "umask 077; openssl rand -hex 32 > /etc/mcp-{{ mcp_proxy_name }}/signing-key"
-    creates: "/etc/mcp-{{ mcp_proxy_name }}/signing-key"
+    cmd: "umask 077; openssl rand -hex 32 > /etc/mcp-{{ proxy_name }}/signing-key"
+    creates: "/etc/mcp-{{ proxy_name }}/signing-key"
 
 - name: Configure Pocket ID client
   when: not ansible_check_mode
@@ -24,7 +24,7 @@
   register: mcp_proxy_config
   ansible.builtin.template:
     src: environment.j2
-    dest: "/etc/mcp-{{ mcp_proxy_name }}/environment"
+    dest: "/etc/mcp-{{ proxy_name }}/environment"
     mode: "0600"
 
 - name: Ensure Quadlet directory
@@ -37,12 +37,12 @@
   register: mcp_proxy_quadlet
   ansible.builtin.template:
     src: mcp-proxy.container.j2
-    dest: "/etc/containers/systemd/container-mcp-{{ mcp_proxy_name }}.container"
+    dest: "/etc/containers/systemd/container-mcp-{{ proxy_name }}.container"
     mode: "0644"
 
 - name: Ensure MCP proxy is running
   ansible.builtin.systemd:
-    name: "container-mcp-{{ mcp_proxy_name }}"
+    name: "container-mcp-{{ proxy_name }}"
     state: >-
       {{ 'restarted'
          if mcp_proxy_quadlet.changed or mcp_proxy_config.changed or mcp_proxy_image_build.changed
@@ -59,5 +59,5 @@
   notify: Reload nginx
   ansible.builtin.template:
     src: nginx.conf.j2
-    dest: "/etc/nginx/mcp-services.d/{{ mcp_proxy_name }}.conf"
+    dest: "/etc/nginx/mcp-services.d/{{ proxy_name }}.conf"
     mode: "0644"

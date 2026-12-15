@@ -83,12 +83,12 @@
     name: services/util-mcp-proxy
     public: false
   vars:
-    mcp_proxy_name: places
-    mcp_proxy_port: 9597
-    mcp_proxy_backend:
+    proxy_name: places
+    proxy_port: 9597
+    proxy_backend:
       url: http://127.0.0.1:5188/mcp
-    mcp_proxy_user_backends:
+    proxy_user_backends:
       evan: { bearer_token: "{{ places.api_token_evan }}" }
       vivian: { bearer_token: "{{ places.api_token_vivian }}" }
-    mcp_proxy_upstream_units:
+    proxy_upstream_units:
       - container-places-server.service

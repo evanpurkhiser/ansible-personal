@@ -3,12 +3,12 @@
     name: services/service-atuin-abacus
     public: false
   vars:
-    atuin_abacus_port: "{{ main_atuin_abacus_port }}"
-    atuin_abacus_sync_url: "http://127.0.0.1:{{ main_atuin_port }}"
+    expose_port: "{{ atuin_abacus_port }}"
+    atuin_sync_url: "http://127.0.0.1:{{ atuin_port }}"
 
 - name: Expose Atuin Abacus API
   tags: [nginx]
   external_api:
     path: /atuin-abacus
-    proxy_port: "{{ main_atuin_abacus_port }}"
+    proxy_port: "{{ atuin_abacus_port }}"
   notify: Reload nginx

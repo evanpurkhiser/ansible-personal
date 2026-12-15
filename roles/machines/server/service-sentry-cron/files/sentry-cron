@@ -1,0 +1,144 @@
+#!/usr/bin/python
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.request import Request, urlopen
+from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+SYSTEMD_BUS = "org.freedesktop.systemd1"
+WEEKDAYS = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+MINUTE_US = 60_000_000
+INFINITY_US = (1 << 64) - 1
+
+
+def busctl(*args):
+    result = subprocess.run(
+        ["/usr/bin/busctl", "--system", "--json=short", *args],
+        capture_output=True,
+        check=True,
+        text=True,
+        timeout=2,
+    )
+    return [json.loads(line)["data"] for line in result.stdout.splitlines()]
+
+
+def properties(path, interface, *names):
+    return busctl("get-property", SYSTEMD_BUS, path, f"{SYSTEMD_BUS}.{interface}", *names)
+
+
+def unit_path(unit):
+    [paths] = busctl(
+        "call", SYSTEMD_BUS, "/org/freedesktop/systemd1",
+        f"{SYSTEMD_BUS}.Manager", "GetUnit", "s", unit,
+    )
+    return paths[0]
+
+
+def cron_schedule(calendar):
+    # TimersCalendar already contains systemd's normalized calendar expressions.
+    field = r"(?:\*|\d{1,2}(?:,\d{1,2})*)"
+    match = re.fullmatch(
+        rf"(?:(\w{{3}}) )?\*-({field})-({field}) ({field}):({field}):00(?: (\S+))?",
+        calendar,
+        re.ASCII,
+    )
+    if not match:
+        raise ValueError(f"cannot express OnCalendar={calendar} as five-field cron")
+
+    weekday, month, day, hour, minute, timezone = match.groups()
+    if weekday and (weekday not in WEEKDAYS or day != "*"):
+        raise ValueError(f"cannot express OnCalendar={calendar} as five-field cron")
+
+    fields = [minute, hour, day, month, str(WEEKDAYS.index(weekday)) if weekday else "*"]
+    expression = re.sub(r"\b0+(?=\d)", "", " ".join(fields))
+    if timezone is None:
+        timezone = str(Path("/etc/localtime").resolve(strict=True).relative_to("/usr/share/zoneinfo"))
+
+    ZoneInfo(timezone)
+    return expression, timezone
+
+
+def minutes(microseconds):
+    return max(1, (microseconds + MINUTE_US - 1) // MINUTE_US)
+
+
+def monitor_config(unit):
+    service = unit_path(unit)
+    [triggers] = properties(service, "Unit", "TriggeredBy")
+    timers = [trigger for trigger in triggers if trigger.endswith(".timer")]
+    if len(timers) != 1:
+        raise ValueError(f"expected one timer for {unit}, found {len(timers)}")
+
+    calendars, relative, accuracy, delay, offset = properties(
+        unit_path(timers[0]), "Timer", "TimersCalendar", "TimersMonotonic",
+        "AccuracyUSec", "RandomizedDelayUSec", "RandomizedOffsetUSec",
+    )
+    if len(calendars) != 1 or relative:
+        raise ValueError(f"{timers[0]} must have one calendar expression for Sentry")
+
+    expression, timezone = cron_schedule(calendars[0][1])
+    service_type, start_timeout, runtime_limit = properties(
+        service, "Service", "Type", "TimeoutStartUSec", "RuntimeMaxUSec",
+    )
+    timeout = start_timeout if service_type == "oneshot" else runtime_limit
+    runtime = 30 if timeout in (0, INFINITY_US) else min(minutes(timeout), 10080)
+    margin = max(minutes(accuracy + delay + offset), int(os.getenv("SENTRY_CRON_MIN_MARGIN", "1")))
+
+    return {
+        "schedule": {"type": "crontab", "value": expression},
+        "timezone": timezone,
+        "checkin_margin": margin,
+        "max_runtime": int(os.getenv("SENTRY_CRON_MAX_RUNTIME", str(runtime))),
+        "failure_issue_threshold": 1,
+        "recovery_threshold": 1,
+    }
+
+
+def send_checkin(unit, status, config=None):
+    dsn = urlsplit(os.environ.get("SENTRY_CRON_DSN") or os.environ["SENTRY_CRON_DEFAULT_DSN"])
+    base, project = dsn.path.rstrip("/").rsplit("/", 1)
+    if dsn.scheme != "https" or not dsn.hostname or not dsn.username or not project.isdecimal():
+        raise ValueError("invalid Sentry DSN")
+
+    slug = os.getenv("SENTRY_CRON_SLUG", unit.removesuffix(".service"))
+    path = f"{base}/api/{project}/cron/{quote(slug, safe='')}/{quote(dsn.username, safe='')}/"
+    url = urlunsplit((dsn.scheme, dsn.netloc.rsplit("@", 1)[-1], path, "", ""))
+    payload = {
+        "check_in_id": str(UUID(os.environ["INVOCATION_ID"])),
+        "environment": os.getenv("SENTRY_CRON_ENVIRONMENT", "production"),
+        "status": status,
+    }
+    if config is not None:
+        payload["monitor_config"] = config
+
+    request = Request(url, json.dumps(payload).encode(), {"Content-Type": "application/json"})
+    with urlopen(request, timeout=3):
+        pass
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("phase", choices=("start", "finish"))
+    parser.add_argument("unit")
+    args = parser.parse_args()
+
+    try:
+        if args.phase == "start":
+            send_checkin(args.unit, "in_progress", monitor_config(args.unit))
+        elif (result := os.environ["SERVICE_RESULT"]) != "exec-condition":
+            send_checkin(args.unit, "ok" if result == "success" else "error")
+    except (KeyError, ValueError, ZoneInfoNotFoundError, OSError, subprocess.SubprocessError) as error:
+        print(f"Sentry check-in ({args.phase}) for {args.unit}: {error}", file=sys.stderr)
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

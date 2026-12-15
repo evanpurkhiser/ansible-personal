@@ -52,6 +52,13 @@
     mode: "0644"
   notify: Systemd daemon-reload
 
+- name: Enable Sentry check-ins
+  ansible.builtin.import_role:
+    name: machines/server/service-sentry-cron
+    tasks_from: attach
+  vars:
+    sentry_cron_service: podman-auto-update
+
 - name: Enable podman-auto-update timer service
   ansible.builtin.service:
     name: podman-auto-update.timer

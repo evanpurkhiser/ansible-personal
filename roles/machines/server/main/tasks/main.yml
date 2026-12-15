@@ -70,7 +70,6 @@
       - dnsmasq
       - rsync
       - transmission-cli
-      - sentry-cli
       - tailscale
       - podman
       - ufw
@@ -121,6 +120,26 @@
   tags: [swap]
 
 # Services
+- name: Import Sentry CLI role
+  ansible.builtin.import_role: { name: machines/server/service-sentry-cron }
+
+- name: Install shared Sentry cron support
+  tags:
+    - sentry-cron
+    - atuin
+    - atuin-abacus
+    - auto-system-update
+    - clean-macfiles
+    - karakeep
+    - podman-auto-update
+    - record-file-history
+    - speedtest-monitor
+    - venmo-auto-cashout
+    - weekly-report
+  ansible.builtin.import_role:
+    name: machines/server/service-sentry-cron
+    tasks_from: install
+
 - name: Import podman-auto-update role
   tags: [podman-auto-update]
   ansible.builtin.import_role:
@@ -238,6 +257,14 @@
 - name: Import cueback role
   tags: [cueback]
   ansible.builtin.import_role: { name: machines/server/service-cueback }
+
+- name: Enable Sentry check-ins for venmo-auto-cashout
+  tags: [venmo-auto-cashout]
+  ansible.builtin.import_role:
+    name: machines/server/service-sentry-cron
+    tasks_from: attach
+  vars:
+    sentry_cron_service: venmo-auto-cashout
 
 - name: Import venmo-auto-cashout role
   tags: [venmo-auto-cashout]

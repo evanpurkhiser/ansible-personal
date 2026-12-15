@@ -6,6 +6,13 @@
     dest: /etc/systemd/system/
     mode: "0644"
 
+- name: Enable Sentry check-ins
+  ansible.builtin.import_role:
+    name: machines/server/service-sentry-cron
+    tasks_from: attach
+  vars:
+    sentry_cron_service: speedtest-monitor
+
 - name: Enable speedtest-monitor timer service
   ansible.builtin.service:
     name: speedtest-monitor.timer

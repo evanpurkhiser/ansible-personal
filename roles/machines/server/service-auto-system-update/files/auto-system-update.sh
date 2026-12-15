@@ -2,7 +2,6 @@
 
 set -euo pipefail
 
-# Output to stderr so it bypasses sentry-cli and goes to systemd journal
 exec 1>&2
 
 state_dir=/home/evan/.local/state/system-updates

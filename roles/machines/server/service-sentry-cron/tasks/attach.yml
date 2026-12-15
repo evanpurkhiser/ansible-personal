@@ -1,0 +1,12 @@
+- name: Ensure service drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/{{ sentry_cron_service }}.service.d
+    state: directory
+    mode: "0755"
+
+- name: Attach shared Sentry drop-in
+  ansible.builtin.file:
+    src: ../sentry-cron.conf
+    dest: /etc/systemd/system/{{ sentry_cron_service }}.service.d/90-sentry-cron.conf
+    state: link
+  notify: Systemd daemon-reload

@@ -6,8 +6,7 @@ Type=oneshot
 StateDirectory=venmo-auto-cashout
 StateDirectoryMode=0755
 TimeoutStartSec=30s
-ExecStart=/usr/bin/sentry-cli monitors run ${SENTRY_MONITOR_SLUG} -- \
-  /usr/bin/podman run \
+ExecStart=/usr/bin/podman run \
   --rm \
   --name venmo-auto-cashout \
   --replace \
@@ -19,6 +18,5 @@ ExecStart=/usr/bin/sentry-cli monitors run ${SENTRY_MONITOR_SLUG} -- \
 # Ensure timed-out runs cannot block the next timer invocation.
 ExecStopPost=/usr/bin/podman rm --force --ignore venmo-auto-cashout
 
-# Report runs to sentry monitors.
-Environment=SENTRY_MONITOR_SLUG=venmo-auto-cashout
-Environment=SENTRY_DSN="https://6a82e95290ea41a6855178add346512a@o126623.ingest.sentry.io/6291319"
+Environment=SENTRY_CRON_DSN="https://6a82e95290ea41a6855178add346512a@o126623.ingest.sentry.io/6291319"
+Environment=SENTRY_CRON_MAX_RUNTIME=5

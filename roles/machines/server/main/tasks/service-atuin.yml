@@ -1,3 +1,10 @@
+- name: Enable Sentry check-ins for atuin-backup
+  ansible.builtin.import_role:
+    name: machines/server/service-sentry-cron
+    tasks_from: attach
+  vars:
+    sentry_cron_service: atuin-backup
+
 - name: Import atuin role
   ansible.builtin.import_role:
     name: services/service-atuin

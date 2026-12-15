@@ -1,0 +1,9 @@
+- name: Install Sentry CLI v4
+  tags: [packages, sentry-cli]
+  ansible.builtin.get_url:
+    url: https://downloads.sentry-cdn.com/sentry-cli/4.8.0/sentry-linux-x64
+    checksum: sha256:0ac44db107fe7e5dfb607f9d2274aa608ddd947f707c7f6530c76e90e5c3a1b2
+    dest: /usr/local/bin/sentry
+    owner: root
+    group: root
+    mode: "0755"

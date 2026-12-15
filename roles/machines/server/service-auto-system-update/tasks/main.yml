@@ -34,6 +34,13 @@
   loop: [timer, service]
   notify: Systemd daemon-reload
 
+- name: Enable Sentry check-ins
+  ansible.builtin.import_role:
+    name: machines/server/service-sentry-cron
+    tasks_from: attach
+  vars:
+    sentry_cron_service: auto-system-update
+
 - name: Enable auto-system-update timer service
   ansible.builtin.service:
     name: auto-system-update.timer

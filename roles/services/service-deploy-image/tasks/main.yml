@@ -29,7 +29,7 @@
     mode: "0644"
     content: |
       [Service]
-      Environment=DEPLOY_IMAGE_PORT={{ deploy_image_port }}
+      Environment=DEPLOY_IMAGE_PORT={{ expose_port }}
 
 - name: Enable image deployment receiver
   ansible.builtin.systemd:

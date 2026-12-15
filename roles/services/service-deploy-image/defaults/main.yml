@@ -1,1 +1,1 @@
-deploy_image_port: 19090
+expose_port: 19090

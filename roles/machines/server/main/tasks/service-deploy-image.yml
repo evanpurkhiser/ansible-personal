@@ -5,19 +5,19 @@
 
 - name: Configure deploy-image on the home server
   vars:
-    main_deploy_image_port: 19090
+    deploy_image_port: 19090
   block:
     - name: Import deploy-image role
       ansible.builtin.import_role:
         name: services/service-deploy-image
         public: false
       vars:
-        deploy_image_port: "{{ main_deploy_image_port }}"
+        expose_port: "{{ deploy_image_port }}"
 
     - name: Expose image deployment API
       external_api:
         path: /deploy-image
-        proxy_port: "{{ main_deploy_image_port }}"
+        proxy_port: "{{ deploy_image_port }}"
         exact: true
         extras: |
           client_max_body_size 16k;

@@ -1,5 +1,5 @@
 - name: Install iptorrents-keepalive timer and service
-  notify: Systemd daemon-reload
+  notify: Reload systemd for IPTorrents keepalive
   loop: [timer, service]
   ansible.builtin.copy:
     src: iptorrents-keepalive.{{ item }}

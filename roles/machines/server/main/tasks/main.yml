@@ -315,4 +315,4 @@
 - name: Import iptorrents-keepalive role
   tags: [iptorrents-keepalive]
   ansible.builtin.import_role:
-    { name: machines/server/service-iptorrents-keepalive }
+    { name: services/service-iptorrents-keepalive, public: false }

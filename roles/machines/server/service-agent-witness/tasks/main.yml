@@ -16,7 +16,7 @@
 - name: Configure agent-witness socket group
   notify: Restart agent-witness
   ansible.builtin.copy:
-    src: socket-group.conf
+    src: 10-socket-group.conf
     dest: /etc/systemd/system/agent-witness.service.d/
     owner: root
     group: root

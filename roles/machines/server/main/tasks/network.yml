@@ -155,7 +155,7 @@
 
 - name: Wait for the LAN interface before starting dnsmasq
   ansible.builtin.copy:
-    dest: /etc/systemd/system/dnsmasq.service.d/override.conf
+    dest: /etc/systemd/system/dnsmasq.service.d/10-lan-online.conf
     content: |
       [Unit]
       Requires=systemd-networkd-wait-online@lan0.service

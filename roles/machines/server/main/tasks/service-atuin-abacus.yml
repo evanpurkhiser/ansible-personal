@@ -1,0 +1,11 @@
+- name: Import Atuin Abacus role
+  ansible.builtin.import_role:
+    name: services/service-atuin-abacus
+    public: true
+
+- name: Expose Atuin Abacus API
+  tags: [nginx]
+  external_api:
+    path: /atuin-abacus
+    proxy_port: "{{ atuin_abacus_port }}"
+  notify: Reload nginx

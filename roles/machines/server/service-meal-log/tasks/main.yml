@@ -29,3 +29,10 @@
     name: container-meal-log
     state: started
     daemon_reload: true
+
+- name: Expose Meal Log API
+  tags: [nginx]
+  external_api:
+    path: /meal-log
+    proxy_port: 9006
+  notify: Reload nginx

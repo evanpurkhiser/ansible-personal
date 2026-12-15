@@ -247,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
         self.connection.settimeout(15)
 
     def do_POST(self) -> None:
-        if self.path != "/deploy-image":
+        if self.path != "/":
             self.respond(404, "Unknown route")
             return
 

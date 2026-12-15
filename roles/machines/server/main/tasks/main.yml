@@ -138,6 +138,11 @@
   tags: [wan-watchdog]
   ansible.builtin.import_role: { name: machines/server/service-wan-watchdog }
 
+- name: Import image deployment receiver role
+  tags: [deploy-image, nginx]
+  ansible.builtin.import_role:
+    { name: machines/server/service-deploy-image }
+
 - name: Import nginx role
   tags: [nginx]
   ansible.builtin.import_role: { name: machines/server/service-nginx }
@@ -250,11 +255,6 @@
 - name: Import Karakeep role
   tags: [karakeep]
   ansible.builtin.import_role: { name: machines/server/service-karakeep }
-
-- name: Import image deployment receiver role
-  tags: [deploy-image]
-  ansible.builtin.import_role:
-    { name: machines/server/service-deploy-image }
 
 - name: Import Places role
   tags: [places]

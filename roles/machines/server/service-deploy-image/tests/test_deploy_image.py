@@ -94,7 +94,7 @@ class DeploymentTests(unittest.TestCase):
             ) as lookup:
                 connection.request(
                     "POST",
-                    "/deploy-image",
+                    "/",
                     body=json.dumps(
                         body
                         if body is not None

@@ -21,6 +21,7 @@
 - name: Expose Lunch Money MCP
   ansible.builtin.import_role:
     name: services/util-mcp-proxy
+    public: false
   vars:
     mcp_proxy_name: lunchmoney
     mcp_proxy_port: "{{ mcp_lunchmoney_port }}"

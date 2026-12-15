@@ -1,6 +1,7 @@
 - name: Expose Build Tools MCP
   ansible.builtin.include_role:
     name: services/util-mcp-proxy
+    public: false
   vars:
     mcp_proxy_name: build-tools
     mcp_proxy_port: "{{ mcp_build_tools_port }}"

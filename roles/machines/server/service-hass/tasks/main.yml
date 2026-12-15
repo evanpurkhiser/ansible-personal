@@ -77,6 +77,7 @@
   tags: [mcp]
   ansible.builtin.import_role:
     name: services/util-mcp-proxy
+    public: false
   vars:
     mcp_proxy_name: home-assistant
     mcp_proxy_port: 9594

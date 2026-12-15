@@ -22,6 +22,7 @@
 - name: Expose Karakeep MCP
   ansible.builtin.import_role:
     name: services/util-mcp-proxy
+    public: false
   vars:
     mcp_proxy_name: karakeep
     mcp_proxy_port: 9602

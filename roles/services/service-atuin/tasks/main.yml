@@ -26,6 +26,21 @@
     dest: /etc/containers/systemd/
     mode: "0644"
 
+- name: Ensure atuin Quadlet drop-in directory
+  ansible.builtin.file:
+    path: /etc/containers/systemd/atuin.pod.d
+    state: directory
+    mode: "0755"
+
+- name: Configure atuin host port
+  notify: Restart atuin
+  ansible.builtin.copy:
+    dest: /etc/containers/systemd/atuin.pod.d/10-port.conf
+    mode: "0644"
+    content: |
+      [Pod]
+      PublishPort=127.0.0.1:{{ atuin_port }}:8888
+
 - name: Ensure atuin services are running
   ansible.builtin.systemd:
     name: "{{ item }}"
@@ -36,9 +51,9 @@
     - container-atuin-postgres.service
     - container-atuin-server.service
 
-- name: Ensure atuin backup directory on ZFS
+- name: Ensure atuin backup directory
   ansible.builtin.file:
-    path: /mnt/documents/backups/atuin
+    path: "{{ atuin_backup_path }}"
     state: directory
     owner: evan
     group: users
@@ -58,14 +73,28 @@
     dest: /etc/systemd/system/
     mode: "0644"
 
+- name: Ensure atuin backup drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/atuin-backup.service.d
+    state: directory
+    mode: "0755"
+
+- name: Configure atuin backup path
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/atuin-backup.service.d/10-backup-path.conf
+    mode: "0644"
+    content: |
+      {% set backup_path = atuin_backup_path | replace('%', '%%') -%}
+      [Unit]
+      RequiresMountsFor={{ backup_path | to_json(ensure_ascii=false) }}
+
+      [Service]
+      ReadWritePaths={{ backup_path | to_json(ensure_ascii=false) }}
+      Environment={{ ('ATUIN_BACKUP_PATH=' ~ backup_path) | to_json(ensure_ascii=false) }}
+
 - name: Enable atuin-backup timer service
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: atuin-backup.timer
     state: started
     enabled: true
-
-- name: Expose atuin internally
-  notify: Reload nginx
-  internal_service:
-    name: atuin
-    local_port: 7070
+    daemon_reload: true

@@ -1,8 +1,7 @@
 #!/usr/bin/bash
 set -euo pipefail
 
-# Completed dumps are snapshotted and replicated offsite by zrepl.
-location=/mnt/documents/backups/atuin
+location=${ATUIN_BACKUP_PATH:?}
 archive="atuin_$(date +'%Y-%m-%d_%H-%M-%S').sql.gz"
 temporary=$(mktemp "$location/.atuin.XXXXXX")
 trap 'rm -f "$temporary"' EXIT

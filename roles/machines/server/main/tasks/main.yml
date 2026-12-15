@@ -205,7 +205,8 @@
 - name: Import Telegram MCP role
   tags: [mcp, mcp-telegram]
   ansible.builtin.import_role:
-    { name: services/service-mcp-telegram, public: false }
+    name: services/service-mcp-telegram
+    public: false
 
 - name: Import Build Tools MCP role
   tags: [mcp, mcp-build-tools]

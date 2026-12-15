@@ -11,6 +11,13 @@
     mode: "0644"
   loop: [timer, service]
 
+- name: Configure karakeep backup path
+  ansible.builtin.template:
+    src: 10-backup-path.conf
+    dest: /etc/systemd/system/karakeep-backup.service.d/
+    directory_mode: "0755"
+    mode: "0644"
+
 - name: Monitor karakeep-backup in Sentry
   ansible.builtin.import_role:
     name: sentry_monitor

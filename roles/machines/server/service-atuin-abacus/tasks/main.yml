@@ -38,3 +38,10 @@
     state: >-
       {{ 'restarted' if atuin_abacus_quadlet.changed or atuin_abacus_config.changed else 'started' }}
     daemon_reload: true
+
+- name: Expose Atuin Abacus API
+  tags: [nginx]
+  external_api:
+    path: /atuin-abacus
+    proxy_port: 7071
+  notify: Reload nginx

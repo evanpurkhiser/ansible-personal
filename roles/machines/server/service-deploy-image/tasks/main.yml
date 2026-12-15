@@ -27,3 +27,13 @@
     state: started
     enabled: true
     daemon_reload: true
+
+- name: Expose image deployment API
+  external_api:
+    path: /deploy-image
+    proxy_port: 19090
+    exact: true
+    extras: |
+      client_max_body_size 16k;
+      proxy_set_header X-Forwarded-Proto $scheme;
+  notify: Reload nginx

@@ -1,2 +1,2 @@
-atuin_abacus_port: 7071
-atuin_abacus_sync_url: "http://127.0.0.1:{{ atuin_port | default(7070) }}"
+expose_port: 7071
+atuin_sync_url: "http://127.0.0.1:7070"

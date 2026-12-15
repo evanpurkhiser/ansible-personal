@@ -16,8 +16,8 @@
     mode: "0600"
     content: |
       HOST=127.0.0.1
-      PORT={{ atuin_abacus_port }}
-      ATUIN_SYNC_ADDRESS={{ atuin_abacus_sync_url }}
+      PORT={{ expose_port }}
+      ATUIN_SYNC_ADDRESS={{ atuin_sync_url }}
       ATUIN_USERNAME={{ atuin_abacus.username }}
       ATUIN_PASSWORD={{ atuin_abacus.password }}
       ATUIN_ENCRYPTION_KEY={{ atuin_abacus.encryption_key }}

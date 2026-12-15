@@ -21,13 +21,14 @@
 - name: Expose Lunch Money MCP
   ansible.builtin.import_role:
     name: services/util-mcp-proxy
+    public: false
   vars:
-    mcp_proxy_name: lunchmoney
-    mcp_proxy_port: "{{ mcp_lunchmoney_port }}"
-    mcp_proxy_image: localhost/mcp-lunchmoney:latest
-    mcp_proxy_backend:
+    proxy_name: lunchmoney
+    proxy_port: "{{ expose_port }}"
+    proxy_image: localhost/mcp-lunchmoney:latest
+    proxy_backend:
       command: /usr/local/bin/lunchmoney-mcp
-    mcp_proxy_user_backends:
+    proxy_user_backends:
       evan:
         env:
           LUNCHMONEY_API_TOKEN: "{{ mcp.api_token_evan }}"

@@ -82,12 +82,13 @@
 - name: Expose Telegram MCP
   ansible.builtin.import_role:
     name: services/util-mcp-proxy
+    public: false
   vars:
-    mcp_proxy_name: telegram
-    mcp_proxy_port: 9598
-    mcp_proxy_backend:
+    proxy_name: telegram
+    proxy_port: 9598
+    proxy_backend:
       url: http://127.0.0.1:8766/mcp
-    mcp_proxy_user_backends:
+    proxy_user_backends:
       evan: {}
-    mcp_proxy_upstream_units:
+    proxy_upstream_units:
       - container-telegram-mcp-server.service

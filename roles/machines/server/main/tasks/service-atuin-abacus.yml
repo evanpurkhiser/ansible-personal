@@ -1,7 +1,10 @@
 - name: Import Atuin Abacus role
   ansible.builtin.import_role:
     name: services/service-atuin-abacus
-    public: true
+    public: false
+  vars:
+    expose_port: "{{ atuin_abacus_port }}"
+    atuin_sync_url: "http://127.0.0.1:{{ atuin_port }}"
 
 - name: Expose Atuin Abacus API
   tags: [nginx]

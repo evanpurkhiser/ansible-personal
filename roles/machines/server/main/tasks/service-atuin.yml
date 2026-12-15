@@ -1,7 +1,9 @@
 - name: Import atuin role
   ansible.builtin.import_role:
     name: services/service-atuin
-    public: true
+    public: false
+  vars:
+    expose_port: "{{ atuin_port }}"
 
 - name: Expose atuin internally
   notify: Reload nginx

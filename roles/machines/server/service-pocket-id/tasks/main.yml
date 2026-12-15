@@ -1,30 +1,46 @@
 - name: Ensure Pocket ID directories
   ansible.builtin.file:
-    path: "{{ item.path }}"
+    path: "{{ item }}"
     state: directory
     owner: root
     group: root
-    mode: "{{ item.mode }}"
+    mode: "0700"
   loop:
-    - path: /etc/pocket-id
-      mode: "0755"
-    - path: /var/lib/pocket-id
-      mode: "0700"
-    - path: /mnt/documents/backups/pocket-id
-      mode: "0700"
+    - /etc/pocket-id
+    - /mnt/documents/backups/pocket-id
+
+- name: Ensure Pocket ID data and cache directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "65532"
+    group: "65532"
+    mode: "0700"
+  loop:
+    - /var/lib/pocket-id
+    - /var/cache/pocket-id
+
+- name: Ensure Pocket ID owns its data files
+  ansible.builtin.file:
+    path: /var/lib/pocket-id
+    state: directory
+    owner: "65532"
+    group: "65532"
+    recurse: true
 
 - name: Install Pocket ID encryption key
   no_log: true
+  register: pocket_id_encryption_key
   ansible.builtin.copy:
     content: "{{ pocket_id.encryption_key }}"
     dest: /etc/pocket-id/encryption-key
     owner: root
-    group: root
-    mode: "0400"
-  notify: Restart Pocket ID
+    group: "65532"
+    mode: "0440"
 
 - name: Ensure Pocket ID API key
   no_log: true
+  register: pocket_id_api_key
   ansible.builtin.shell:
     cmd: "umask 077; openssl rand -hex 32 > /etc/pocket-id/api-key"
     creates: /etc/pocket-id/api-key
@@ -48,8 +64,20 @@
 - name: Ensure Pocket ID is running
   ansible.builtin.systemd:
     name: container-pocket-id
-    state: "{{ 'restarted' if pocket_id_quadlet.changed else 'started' }}"
+    state: >-
+      {{ 'restarted' if pocket_id_quadlet.changed or pocket_id_encryption_key.changed
+         or pocket_id_api_key.changed or pocket_id_api_key_permissions.changed else 'started' }}
     daemon_reload: true
+
+- name: Wait for Pocket ID to serve requests
+  when: not ansible_check_mode
+  register: pocket_id_health
+  until: pocket_id_health.status == 204
+  retries: 60
+  delay: 3
+  ansible.builtin.uri:
+    url: http://127.0.0.1:1411/healthz
+    status_code: 204
 
 - name: Install SQLite for Pocket ID backups
   community.general.pacman:

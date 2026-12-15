@@ -24,15 +24,23 @@
     dest: /etc/containers/systemd/
     mode: "0644"
 
+- name: Ensure meal-log Quadlet drop-in directory
+  ansible.builtin.file:
+    path: /etc/containers/systemd/container-meal-log.container.d
+    state: directory
+    mode: "0755"
+
+- name: Configure meal-log host port
+  notify: Restart meal-log
+  ansible.builtin.copy:
+    dest: /etc/containers/systemd/container-meal-log.container.d/10-port.conf
+    mode: "0644"
+    content: |
+      [Container]
+      PublishPort=127.0.0.1:{{ meal_log_port }}:8888
+
 - name: Ensure meal-log container is running
   ansible.builtin.systemd:
     name: container-meal-log
     state: started
     daemon_reload: true
-
-- name: Expose Meal Log API
-  tags: [nginx]
-  external_api:
-    path: /meal-log
-    proxy_port: 9006
-  notify: Reload nginx

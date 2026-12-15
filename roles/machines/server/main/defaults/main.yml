@@ -1,2 +1,2 @@
-atuin_port: 7070  # noqa: var-naming[no-role-prefix]
-atuin_abacus_port: 7071  # noqa: var-naming[no-role-prefix]
+atuin_port: 7070
+atuin_abacus_port: 7071

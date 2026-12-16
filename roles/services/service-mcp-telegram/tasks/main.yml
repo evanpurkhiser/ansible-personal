@@ -70,13 +70,20 @@
     dest: /etc/containers/systemd/
     mode: "0644"
 
+- name: Ensure Telegram MCP Quadlet drop-in directory
+  ansible.builtin.file:
+    path: /etc/containers/systemd/container-telegram-mcp-server.container.d
+    state: directory
+    mode: "0755"
+
 - name: Configure Telegram MCP exchange mount
   register: mcp_telegram_exchange_mount
-  ansible.builtin.template:
-    src: 10-exchange.conf
-    dest: /etc/containers/systemd/container-telegram-mcp-server.container.d/
-    directory_mode: "0755"
+  ansible.builtin.copy:
+    dest: /etc/containers/systemd/container-telegram-mcp-server.container.d/10-exchange.conf
     mode: "0644"
+    content: |
+      [Container]
+      Volume={{ (exchange_path ~ ':/exchange') | replace('%', '%%') | to_json(ensure_ascii=false) }}
 
 - name: Ensure Telegram MCP is running
   ansible.builtin.systemd:

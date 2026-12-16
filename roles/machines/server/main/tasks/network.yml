@@ -147,11 +147,19 @@
     mode: "0644"
   notify: Restart dnsmasq
 
+- name: Create dnsmasq.service.d override directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/dnsmasq.service.d
+    state: directory
+    mode: "0755"
+
 - name: Wait for the LAN interface before starting dnsmasq
   ansible.builtin.copy:
-    src: 10-lan-online.conf
-    dest: /etc/systemd/system/dnsmasq.service.d/
-    directory_mode: "0755"
+    dest: /etc/systemd/system/dnsmasq.service.d/10-lan-online.conf
+    content: |
+      [Unit]
+      Requires=systemd-networkd-wait-online@lan0.service
+      After=systemd-networkd-wait-online@lan0.service
     mode: "0644"
   notify: Restart dnsmasq
 

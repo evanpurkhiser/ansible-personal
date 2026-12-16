@@ -38,12 +38,14 @@
     dest: /etc/ssl/cloudflare_origin.crt
     mode: "0600"
     content: "{{ nginx.cloudflare_cert }}"
+  notify: Reload nginx
 
 - name: Ensure Cloudflare origin key
   ansible.builtin.copy:
     dest: /etc/ssl/cloudflare_origin.key
     mode: "0600"
     content: "{{ nginx.cloudflare_key }}"
+  notify: Reload nginx
 
 - name: Enable nginx server
   ansible.builtin.service:

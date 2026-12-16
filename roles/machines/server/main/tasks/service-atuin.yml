@@ -4,17 +4,10 @@
     public: false
   vars:
     expose_port: "{{ atuin_port }}"
+    sentry_monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Expose atuin internally
   notify: Reload nginx
   internal_service:
     name: atuin
     local_port: "{{ atuin_port }}"
-
-- name: Monitor atuin-backup in Sentry
-  ansible.builtin.import_role:
-    name: sentry_monitor
-    public: false
-  vars:
-    monitor_service: atuin-backup
-    monitor_dsn: "{{ sentry_maintenance_dsn }}"

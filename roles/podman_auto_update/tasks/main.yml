@@ -42,7 +42,7 @@
     public: false
   vars:
     monitor_service: podman-auto-update
-    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+    monitor_dsn: "{{ sentry_monitor_dsn }}"
 
 - name: Enable podman-auto-update timer service
   ansible.builtin.systemd:

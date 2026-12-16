@@ -123,6 +123,8 @@
   ansible.builtin.import_role:
     name: podman_auto_update
     public: false
+  vars:
+    sentry_monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Import nfs role
   tags: [nfs]
@@ -246,6 +248,9 @@
   ansible.builtin.import_role:
     name: services/service-venmo-auto-cashout
     public: false
+  vars:
+    sentry_service_dsn: "{{ sentry_venmo_auto_cashout_dsn }}"
+    sentry_monitor_dsn: "{{ sentry_venmo_auto_cashout_monitor_dsn }}"
 
 - name: Import atuin role
   tags: [atuin, atuin-abacus]

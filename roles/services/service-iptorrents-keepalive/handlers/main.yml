@@ -1,3 +1,0 @@
-- name: Reload systemd for IPTorrents keepalive
-  ansible.builtin.systemd:
-    daemon_reload: true

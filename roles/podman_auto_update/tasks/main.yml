@@ -28,7 +28,6 @@
     dest: /etc/systemd/system/podman-auto-update.timer.d/
     directory_mode: "0755"
     mode: "0644"
-  notify: Systemd daemon-reload
 
 - name: Override podman-auto-update service
   ansible.builtin.copy:
@@ -36,7 +35,6 @@
     dest: /etc/systemd/system/podman-auto-update.service.d/
     directory_mode: "0755"
     mode: "0644"
-  notify: Systemd daemon-reload
 
 - name: Monitor podman-auto-update in Sentry
   ansible.builtin.import_role:
@@ -47,7 +45,8 @@
     monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable podman-auto-update timer service
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: podman-auto-update.timer
+    daemon_reload: true
     enabled: true
     state: started

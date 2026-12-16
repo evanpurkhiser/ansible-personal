@@ -19,7 +19,6 @@
     mode: "0644"
 
 - name: Install weekly-report timer and service
-  notify: Systemd daemon-reload
   loop: [timer, service]
   ansible.builtin.copy:
     src: weekly-report.{{ item }}
@@ -35,7 +34,8 @@
     monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable weekly-report timer service
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: weekly-report.timer
+    daemon_reload: true
     state: started
     enabled: true

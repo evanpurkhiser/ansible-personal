@@ -1,5 +1,4 @@
 - name: Install speedtest-monitor timer and service
-  notify: Systemd daemon-reload
   loop: [timer, service]
   ansible.builtin.copy:
     src: speedtest-monitor.{{ item }}
@@ -15,7 +14,8 @@
     monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable speedtest-monitor timer service
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: speedtest-monitor.timer
+    daemon_reload: true
     state: started
     enabled: true

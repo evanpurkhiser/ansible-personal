@@ -1,0 +1,41 @@
+argument_specs:
+  main:
+    short_description: Expose an MCP backend through Pocket ID
+    options:
+      proxy_name:
+        type: str
+        required: true
+        description: Service identifier used for the endpoint and container
+      proxy_port:
+        type: int
+        required: true
+        description: Port for the MCP proxy
+      proxy_image:
+        type: str
+        description: Container image with the proxy and any backend executables
+      proxy_public_url:
+        type: str
+        description: Public MCP endpoint URL
+      proxy_issuer:
+        type: str
+        description: OpenID Connect issuer URL
+      proxy_client:
+        type: dict
+        description: Pocket ID client registration including its ID
+      proxy_environment:
+        type: dict
+        description: Additional environment variables for the proxy
+      proxy_backend:
+        type: dict
+        description: Base MCP server configuration shared by users
+      proxy_user_backends:
+        type: dict
+        description: Backend overrides keyed by Pocket ID username
+      proxy_volumes:
+        type: list
+        elements: str
+        description: Additional Quadlet volume mounts
+      proxy_upstream_units:
+        type: list
+        elements: str
+        description: Systemd units the proxy depends on

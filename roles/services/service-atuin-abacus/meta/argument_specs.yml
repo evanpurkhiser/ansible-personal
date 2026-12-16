@@ -1,0 +1,10 @@
+argument_specs:
+  main:
+    short_description: Run Atuin Abacus
+    options:
+      expose_port:
+        type: int
+        description: Port for the Abacus API
+      atuin_sync_url:
+        type: str
+        description: Atuin sync server URL

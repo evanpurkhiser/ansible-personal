@@ -1,0 +1,10 @@
+argument_specs:
+  main:
+    short_description: Run the Atuin sync server
+    options:
+      expose_port:
+        type: int
+        description: Loopback port for the sync API
+      backup_path:
+        type: path
+        description: Directory for Atuin database backups

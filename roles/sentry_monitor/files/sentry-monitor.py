@@ -1,9 +1,12 @@
 #!/usr/bin/python3
+import argparse
 import json
 import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
+from enum import StrEnum, auto
 from math import ceil
 from pathlib import Path
 from typing import Any
@@ -24,6 +27,17 @@ CALENDAR = re.compile(
 )
 
 
+class Phase(StrEnum):
+    START = auto()
+    FINISH = auto()
+
+
+@dataclass(frozen=True)
+class CronSchedule:
+    expression: str
+    timezone: str
+
+
 def busctl(*args: str) -> list[Any]:
     output = subprocess.check_output(
         ["/usr/bin/busctl", "--system", "--json=short", *args], text=True, timeout=1
@@ -36,7 +50,7 @@ def properties(unit: str, interface: str, *names: str) -> list[Any]:
     return busctl("get-property", SYSTEMD, path, f"{SYSTEMD}.{interface}", *names)
 
 
-def cron_schedule(calendar: str) -> tuple[str, str]:
+def cron_schedule(calendar: str) -> CronSchedule:
     if not (match := CALENDAR.fullmatch(calendar)):
         raise ValueError(f"cannot express OnCalendar={calendar} as five-field cron")
 
@@ -53,7 +67,7 @@ def cron_schedule(calendar: str) -> tuple[str, str]:
         localtime = Path("/etc/localtime").resolve(strict=True)
         timezone = str(localtime.relative_to("/usr/share/zoneinfo"))
     ZoneInfo(timezone)
-    return re.sub(r"\b0+(?=\d)", "", expression), timezone
+    return CronSchedule(re.sub(r"\b0+(?=\d)", "", expression), timezone)
 
 
 def monitor_config(service: str) -> dict[str, object]:
@@ -74,28 +88,25 @@ def monitor_config(service: str) -> dict[str, object]:
 
     match calendars, relative:
         case [["OnCalendar", calendar, _]], []:
-            expression, timezone = cron_schedule(calendar)
+            schedule = cron_schedule(calendar)
         case _:
             raise ValueError(f"expected a single calendar schedule for {timers[0]}")
 
     config: dict[str, object] = {
-        "schedule": {"type": "crontab", "value": expression},
-        "timezone": timezone,
+        "schedule": {"type": "crontab", "value": schedule.expression},
+        "timezone": schedule.timezone,
     }
     if delay or offset:
         config["checkin_margin"] = ceil((accuracy + delay + offset) / MINUTE_US)
     return config
 
 
-def build_checkin(phase: str, service: str) -> dict[str, object] | None:
-    if phase == "finish":
+def build_checkin(phase: Phase, service: str) -> dict[str, object] | None:
+    if phase is Phase.FINISH:
         result = os.environ["SERVICE_RESULT"]
         if result == "exec-condition":
             return None
         return {"status": "ok" if result == "success" else "error"}
-
-    if phase != "start":
-        raise ValueError(f"unknown check-in phase {phase}")
 
     try:
         return {"status": "in_progress", "monitor_config": monitor_config(service)}
@@ -120,8 +131,14 @@ def monitor_endpoint(dsn: str, service: str) -> str:
     return f"https://{host}{prefix}/api/{project}/cron/{slug}/{url.username}/"
 
 
-def main(phase: str, service: str, dsn: str) -> None:
-    checkin = build_checkin(phase, service)
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Report a systemd job to Sentry.")
+    parser.add_argument("phase", type=Phase, choices=list(Phase))
+    parser.add_argument("service", help="Full systemd service unit name")
+    parser.add_argument("dsn", help="Sentry project DSN")
+    args = parser.parse_args()
+
+    checkin = build_checkin(args.phase, args.service)
     if checkin is None:
         return
 
@@ -130,10 +147,10 @@ def main(phase: str, service: str, dsn: str) -> None:
         "environment": "production",
         **checkin,
     }
-    endpoint = monitor_endpoint(dsn, service)
-    args = ("curl", *CURL_OPTIONS, "--output", os.devnull)
-    os.execl("/usr/bin/curl", *args, "--json", json.dumps(payload), endpoint)
+    endpoint = monitor_endpoint(args.dsn, args.service)
+    curl = ("curl", *CURL_OPTIONS, "--output", os.devnull)
+    os.execl("/usr/bin/curl", *curl, "--json", json.dumps(payload), endpoint)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main()

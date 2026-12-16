@@ -79,6 +79,7 @@
     http2: true
 
 - name: Expose Places MCP
+  tags: [mcp]
   ansible.builtin.import_role:
     name: services/util-mcp-proxy
     public: false

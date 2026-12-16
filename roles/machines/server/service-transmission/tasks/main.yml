@@ -21,7 +21,7 @@
 - name: Configure the Transmission service
   register: transmission_service_drop_in
   ansible.builtin.copy:
-    src: transmission-user.conf
+    src: 10-user-and-state.conf
     dest: /etc/systemd/system/transmission-daemon.service.d/
     mode: "0644"
 

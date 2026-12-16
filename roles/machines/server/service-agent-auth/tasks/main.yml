@@ -37,7 +37,7 @@
 
 - name: Configure SSH agent proxy dependency on agent-witness
   ansible.builtin.copy:
-    src: agent-witness.conf
+    src: 10-agent-witness.conf
     dest: /etc/systemd/system/ssh-agent-proxy@.service.d/
     owner: root
     group: root
@@ -45,7 +45,7 @@
 
 - name: Configure SSH agent proxy dependency on Purkhiser Bot
   ansible.builtin.copy:
-    src: purkhiser-bot.conf
+    src: 10-purkhiser-bot.conf
     dest: /etc/systemd/system/ssh-agent-proxy@.service.d/
     owner: root
     group: root

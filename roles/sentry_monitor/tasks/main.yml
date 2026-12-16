@@ -1,6 +1,6 @@
 - name: Install Sentry monitor helper
   ansible.builtin.copy:
-    src: sentry-monitor
+    src: sentry-monitor.py
     dest: /usr/local/bin/sentry-monitor
     mode: "0755"
   register: sentry_monitor_helper

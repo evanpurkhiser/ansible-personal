@@ -71,7 +71,3 @@
 
 - name: Configure Karakeep backups
   ansible.builtin.import_tasks: backup.yml
-
-- name: Configure Karakeep MCP
-  tags: [mcp]
-  ansible.builtin.import_tasks: mcp.yml

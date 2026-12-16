@@ -10,3 +10,40 @@
   internal_service:
     name: karakeep
     local_port: "{{ karakeep_port }}"
+
+- name: Install Karakeep MCP build context
+  tags: [mcp]
+  ansible.builtin.copy:
+    src: mcp-karakeep/
+    dest: /var/lib/mcp-karakeep/build/
+    directory_mode: "0755"
+    mode: "0644"
+  register: karakeep_mcp_build_context
+
+- name: Build Karakeep MCP image
+  tags: [mcp]
+  containers.podman.podman_image:
+    name: localhost/mcp-karakeep:latest
+    path: /var/lib/mcp-karakeep/build
+    state: build
+    force: "{{ mcp_proxy_build_context.changed or karakeep_mcp_build_context.changed }}"
+  notify: Restart Karakeep MCP
+
+- name: Expose Karakeep MCP
+  tags: [mcp]
+  ansible.builtin.import_role:
+    name: services/util-mcp-proxy
+    public: false
+  vars:
+    proxy_name: karakeep
+    proxy_port: 9602
+    proxy_image: localhost/mcp-karakeep:latest
+    proxy_backend:
+      command: /usr/bin/node
+      args: [/usr/local/lib/karakeep-mcp.js]
+      env:
+        KARAKEEP_API_ADDR: "http://127.0.0.1:{{ karakeep_port }}"
+    proxy_user_backends:
+      evan:
+        env:
+          KARAKEEP_API_KEY: "{{ mcp.karakeep_api_key }}"

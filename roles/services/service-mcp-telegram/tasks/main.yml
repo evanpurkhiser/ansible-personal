@@ -83,7 +83,7 @@
     mode: "0644"
     content: |
       [Container]
-      Volume={{ (exchange_path ~ ':/exchange') | replace('%', '%%') | to_json(ensure_ascii=false) }}
+      Volume={{ exchange_path | replace('%', '%%') }}:/exchange
 
 - name: Ensure Telegram MCP is running
   ansible.builtin.systemd:

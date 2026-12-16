@@ -1,14 +1,9 @@
-- name: Ensure agent-browser MCP build directory
-  ansible.builtin.file:
-    path: /var/lib/mcp-agent-browser/build
-    state: directory
-    mode: "0755"
-
 - name: Install agent-browser MCP build context
   register: mcp_agent_browser_build_context
   ansible.builtin.copy:
     src: build/
     dest: /var/lib/mcp-agent-browser/build/
+    directory_mode: "0755"
     mode: "0644"
 
 - name: Build agent-browser MCP image

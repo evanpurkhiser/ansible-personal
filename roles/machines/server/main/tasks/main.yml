@@ -232,10 +232,6 @@
   tags: [agent-browser]
   ansible.builtin.import_role: { name: machines/server/service-agent-browser }
 
-- name: Import agent-browser MCP role
-  tags: [mcp, mcp-agent-browser]
-  ansible.builtin.import_role: { name: machines/server/service-mcp-agent-browser }
-
 - name: Import meal-log role
   tags: [meal-log]
   ansible.builtin.import_role: { name: machines/server/service-meal-log }
@@ -243,6 +239,10 @@
 - name: Import rbl-linkd role
   tags: [rbl-linkd]
   ansible.builtin.import_role: { name: machines/server/service-rbl-linkd }
+
+- name: Import agent-browser MCP role
+  tags: [mcp, mcp-agent-browser]
+  ansible.builtin.import_role: { name: machines/server/service-mcp-agent-browser }
 
 - name: Import cueback role
   tags: [cueback]

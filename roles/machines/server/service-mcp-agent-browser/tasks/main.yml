@@ -22,7 +22,7 @@
     proxy_name: agent-browser
     proxy_port: 9600
     proxy_image: localhost/mcp-agent-browser:latest
-    proxy_backend_image_changed: "{{ mcp_agent_browser_image_build.changed }}"
+    proxy_backend_image_changed: "{{ mcp_agent_browser_image_build.changed | default(false) }}"
     proxy_backend:
       command: /usr/local/bin/agent-browser
       args: [mcp, --config, /etc/agent-browser/mcp.json]

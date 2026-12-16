@@ -62,9 +62,6 @@
       - intel-ucode
       - lm_sensors
 
-      # Other tools
-      - speedtest-cli
-
       # Services
       - nginx
       - dnsmasq

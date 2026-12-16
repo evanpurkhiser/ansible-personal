@@ -123,6 +123,8 @@
   ansible.builtin.import_role:
     name: podman_auto_update
     public: false
+  vars:
+    sentry_monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Import nfs role
   tags: [nfs]

@@ -2,11 +2,13 @@
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 from math import ceil
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 SYSTEMD = "org.freedesktop.systemd1"
@@ -103,7 +105,23 @@ def build_checkin(phase: str, service: str) -> dict[str, object] | None:
         return {"status": "in_progress"}
 
 
-def main(phase: str, service: str, endpoint: str) -> None:
+def monitor_endpoint(dsn: str, service: str) -> str:
+    url = urlsplit(dsn)
+    prefix, _, project = url.path.rstrip("/").rpartition("/")
+    if (
+        url.scheme != "https"
+        or not url.hostname
+        or not url.username
+        or not project.isdecimal()
+    ):
+        raise ValueError("invalid Sentry monitor DSN")
+
+    host = url.netloc.rsplit("@", 1)[-1]
+    slug = f"{socket.gethostname()}-{service.removesuffix('.service')}"
+    return f"https://{host}{prefix}/api/{project}/cron/{slug}/{url.username}/"
+
+
+def main(phase: str, service: str, dsn: str) -> None:
     checkin = build_checkin(phase, service)
     if checkin is None:
         return
@@ -113,6 +131,7 @@ def main(phase: str, service: str, endpoint: str) -> None:
         "environment": "production",
         **checkin,
     }
+    endpoint = monitor_endpoint(dsn, service)
     args = ("curl", *CURL_OPTIONS, "--output", os.devnull)
     os.execl("/usr/bin/curl", *args, "--json", json.dumps(payload), endpoint)
 

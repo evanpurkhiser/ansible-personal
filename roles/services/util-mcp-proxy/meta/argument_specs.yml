@@ -18,7 +18,12 @@ argument_specs:
         description: Public MCP endpoint URL
       proxy_issuer:
         type: str
+        required: true
         description: OpenID Connect issuer URL
+      proxy_pocket_id_port:
+        type: int
+        required: true
+        description: Loopback port for Pocket ID client registration
       proxy_client:
         type: dict
         description: Pocket ID client registration including its ID

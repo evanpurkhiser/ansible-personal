@@ -1,16 +1,12 @@
-- name: Configure karakeep on the home server
+- name: Import karakeep role
+  ansible.builtin.import_role:
+    name: services/service-karakeep
+    public: false
   vars:
-    karakeep_port: 9042
-  block:
-    - name: Import karakeep role
-      ansible.builtin.import_role:
-        name: services/service-karakeep
-        public: false
-      vars:
-        expose_port: "{{ karakeep_port }}"
+    expose_port: "{{ karakeep_port }}"
 
-    - name: Expose Karakeep internally
-      notify: Reload nginx
-      internal_service:
-        name: karakeep
-        local_port: "{{ karakeep_port }}"
+- name: Expose Karakeep internally
+  notify: Reload nginx
+  internal_service:
+    name: karakeep
+    local_port: "{{ karakeep_port }}"

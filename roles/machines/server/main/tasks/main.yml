@@ -70,7 +70,7 @@
       - dnsmasq
       - rsync
       - transmission-cli
-      - sentry-cli
+      - curl
       - tailscale
       - podman
       - ufw

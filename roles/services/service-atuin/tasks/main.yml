@@ -92,6 +92,13 @@
       ReadWritePaths={{ escaped_backup_path | to_json(ensure_ascii=false) }}
       Environment={{ ('ATUIN_BACKUP_PATH=' ~ escaped_backup_path) | to_json(ensure_ascii=false) }}
 
+- name: Monitor atuin-backup in Sentry
+  ansible.builtin.import_role:
+    name: sentry_monitor
+    public: false
+  vars:
+    monitor_service: atuin-backup
+
 - name: Enable atuin-backup timer service
   ansible.builtin.systemd:
     name: atuin-backup.timer

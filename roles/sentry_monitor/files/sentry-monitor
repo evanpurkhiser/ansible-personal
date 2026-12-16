@@ -1,0 +1,13 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+case "$1:${SERVICE_RESULT:-}" in
+start:*) status=in_progress ;;
+finish:success) status=ok ;;
+finish:exec-condition) exit 0 ;;
+finish:*) status=error ;;
+*) exit 2 ;;
+esac
+
+exec /usr/bin/curl --disable --fail --silent --show-error --max-time 2 --output /dev/null \
+	"$2?environment=production&check_in_id=$INVOCATION_ID&status=$status"

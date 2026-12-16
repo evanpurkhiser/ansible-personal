@@ -1,0 +1,15 @@
+- name: Install Sentry monitor helper
+  ansible.builtin.copy:
+    src: sentry-monitor
+    dest: /usr/local/bin/sentry-monitor
+    mode: "0755"
+  register: sentry_monitor_helper
+  when: sentry_monitor_helper is not defined
+
+- name: Configure Sentry check-ins for {{ monitor_service }}
+  ansible.builtin.template:
+    src: 10-sentry-monitor.conf
+    dest: /etc/systemd/system/{{ monitor_service }}.service.d/
+    directory_mode: "0755"
+    mode: "0644"
+  notify: Systemd daemon-reload

@@ -47,7 +47,7 @@
 
 - name: Override podman-auto-update service
   ansible.builtin.copy:
-    src: 10-monitoring.conf
+    src: 10-sentry-monitor.conf
     dest: /etc/systemd/system/podman-auto-update.service.d/
     mode: "0644"
   notify: Systemd daemon-reload

@@ -32,7 +32,6 @@
     dest: /etc/systemd/system/
     mode: "0644"
   loop: [timer, service]
-  notify: Systemd daemon-reload
 
 - name: Monitor auto-system-update in Sentry
   ansible.builtin.import_role:
@@ -43,7 +42,8 @@
     monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable auto-system-update timer service
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: auto-system-update.timer
+    daemon_reload: true
     enabled: true
     state: started

@@ -1,5 +1,4 @@
 - name: Install clean-macfiles timer and service
-  notify: Systemd daemon-reload
   loop: [timer, service]
   ansible.builtin.copy:
     src: clean-macfiles.{{ item }}
@@ -15,7 +14,8 @@
     monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable clean-macfiles timer service
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: clean-macfiles.timer
+    daemon_reload: true
     state: started
     enabled: true

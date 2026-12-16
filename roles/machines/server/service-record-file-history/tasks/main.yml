@@ -13,7 +13,6 @@
     mode: "0644"
 
 - name: Install record-file-history timer and service
-  notify: Systemd daemon-reload
   loop: [timer, service]
   ansible.builtin.copy:
     src: record-file-history.{{ item }}
@@ -29,7 +28,8 @@
     monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable record-file-history timer service
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: record-file-history.timer
+    daemon_reload: true
     state: started
     enabled: true

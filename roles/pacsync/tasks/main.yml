@@ -24,7 +24,8 @@
   loop: [timer, service]
 
 - name: Enable pacsync timer service
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: pacsync.timer
+    daemon_reload: true
     enabled: true
     state: started

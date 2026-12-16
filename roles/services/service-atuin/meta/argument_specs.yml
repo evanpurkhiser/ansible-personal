@@ -8,3 +8,7 @@ argument_specs:
       backup_path:
         type: path
         description: Directory for Atuin database backups
+      sentry_monitor_dsn:
+        type: str
+        required: true
+        description: Sentry project DSN for backup check-ins

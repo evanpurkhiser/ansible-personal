@@ -1,0 +1,12 @@
+argument_specs:
+  main:
+    short_description: Run scheduled Venmo cashouts
+    options:
+      sentry_service_dsn:
+        type: str
+        required: true
+        description: Sentry project DSN for application errors
+      sentry_monitor_dsn:
+        type: str
+        required: true
+        description: Sentry project DSN for cron check-ins

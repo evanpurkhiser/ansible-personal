@@ -22,35 +22,29 @@
     group: root
     mode: "0600"
 
-- name: Ensure podman-auto-update.timer override directory
-  ansible.builtin.file:
-    path: /etc/systemd/system/podman-auto-update.timer.d
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-
 - name: Override podman-auto-update timer file
   ansible.builtin.copy:
     src: 10-schedule.conf
     dest: /etc/systemd/system/podman-auto-update.timer.d/
+    directory_mode: "0755"
     mode: "0644"
   notify: Systemd daemon-reload
-
-- name: Ensure podman-auto-update service override directory
-  ansible.builtin.file:
-    path: /etc/systemd/system/podman-auto-update.service.d
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
 
 - name: Override podman-auto-update service
   ansible.builtin.copy:
-    src: 10-sentry-monitor.conf
+    src: 10-auto-update.conf
     dest: /etc/systemd/system/podman-auto-update.service.d/
+    directory_mode: "0755"
     mode: "0644"
   notify: Systemd daemon-reload
+
+- name: Monitor podman-auto-update in Sentry
+  ansible.builtin.import_role:
+    name: sentry_monitor
+    public: false
+  vars:
+    monitor_service: podman-auto-update
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable podman-auto-update timer service
   ansible.builtin.service:

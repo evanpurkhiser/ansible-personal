@@ -20,6 +20,14 @@
     dest: /etc/systemd/system/
     mode: "0644"
 
+- name: Monitor record-file-history in Sentry
+  ansible.builtin.import_role:
+    name: sentry_monitor
+    public: false
+  vars:
+    monitor_service: record-file-history
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+
 - name: Enable record-file-history timer service
   ansible.builtin.service:
     name: record-file-history.timer

@@ -11,6 +11,14 @@
     mode: "0644"
   loop: [timer, service]
 
+- name: Monitor karakeep-backup in Sentry
+  ansible.builtin.import_role:
+    name: sentry_monitor
+    public: false
+  vars:
+    monitor_service: karakeep-backup
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+
 - name: Enable Karakeep backup timer
   ansible.builtin.systemd:
     name: karakeep-backup.timer

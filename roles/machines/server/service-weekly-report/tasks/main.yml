@@ -26,6 +26,14 @@
     dest: /etc/systemd/system/
     mode: "0644"
 
+- name: Monitor weekly-report in Sentry
+  ansible.builtin.import_role:
+    name: sentry_monitor
+    public: false
+  vars:
+    monitor_service: weekly-report
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+
 - name: Enable weekly-report timer service
   ansible.builtin.service:
     name: weekly-report.timer

@@ -6,6 +6,14 @@
     dest: /etc/systemd/system/
     mode: "0644"
 
+- name: Monitor speedtest-monitor in Sentry
+  ansible.builtin.import_role:
+    name: sentry_monitor
+    public: false
+  vars:
+    monitor_service: speedtest-monitor
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+
 - name: Enable speedtest-monitor timer service
   ansible.builtin.service:
     name: speedtest-monitor.timer

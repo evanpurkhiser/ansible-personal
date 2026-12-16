@@ -6,6 +6,14 @@
     dest: /etc/systemd/system/
     mode: "0644"
 
+- name: Monitor clean-macfiles in Sentry
+  ansible.builtin.import_role:
+    name: sentry_monitor
+    public: false
+  vars:
+    monitor_service: clean-macfiles
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+
 - name: Enable clean-macfiles timer service
   ansible.builtin.service:
     name: clean-macfiles.timer

@@ -1,25 +1,16 @@
-- name: Install uv for image deployment
-  community.general.pacman:
-    name: uv
-    state: present
-
-- name: Configure deploy-image on the home server
+- name: Import deploy-image role
+  ansible.builtin.import_role:
+    name: services/service-deploy-image
+    public: false
   vars:
-    deploy_image_port: 19090
-  block:
-    - name: Import deploy-image role
-      ansible.builtin.import_role:
-        name: services/service-deploy-image
-        public: false
-      vars:
-        expose_port: "{{ deploy_image_port }}"
+    expose_port: "{{ deploy_image_port }}"
 
-    - name: Expose image deployment API
-      external_api:
-        path: /deploy-image
-        proxy_port: "{{ deploy_image_port }}"
-        exact: true
-        extras: |
-          client_max_body_size 16k;
-          proxy_set_header X-Forwarded-Proto $scheme;
-      notify: Reload nginx
+- name: Expose image deployment API
+  external_api:
+    path: /deploy-image
+    proxy_port: "{{ deploy_image_port }}"
+    exact: true
+    extras: |
+      client_max_body_size 16k;
+      proxy_set_header X-Forwarded-Proto $scheme;
+  notify: Reload nginx

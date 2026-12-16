@@ -2,7 +2,6 @@
 import json
 import os
 import re
-import socket
 import subprocess
 import sys
 from math import ceil
@@ -117,7 +116,7 @@ def monitor_endpoint(dsn: str, service: str) -> str:
         raise ValueError("invalid Sentry monitor DSN")
 
     host = url.netloc.rsplit("@", 1)[-1]
-    slug = f"{socket.gethostname()}-{service.removesuffix('.service')}"
+    slug = service.removesuffix(".service")
     return f"https://{host}{prefix}/api/{project}/cron/{slug}/{url.username}/"
 
 

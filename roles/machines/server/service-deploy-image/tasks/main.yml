@@ -29,6 +29,7 @@
     daemon_reload: true
 
 - name: Expose image deployment API
+  tags: [nginx]
   external_api:
     path: /deploy-image
     proxy_port: 19090

@@ -7,19 +7,12 @@
   ansible.builtin.set_fact:
     machines_evan_uid: "{{ ansible_facts.getent_passwd.evan[1] }}"
 
-- name: Ensure agent-browser Quadlet directory
-  ansible.builtin.file:
-    path: "/etc/containers/systemd/users/{{ machines_evan_uid }}/agent-browser"
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-
 - name: Install agent-browser Quadlets and image sources
   register: agent_browser_quadlets
   ansible.builtin.copy:
     src: "{{ item }}"
-    dest: "/etc/containers/systemd/users/{{ machines_evan_uid }}/agent-browser/{{ item }}"
+    dest: "/etc/containers/systemd/users/{{ machines_evan_uid }}/agent-browser/"
+    directory_mode: "0755"
     owner: root
     group: root
     mode: "0644"

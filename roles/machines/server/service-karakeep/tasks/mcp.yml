@@ -1,13 +1,8 @@
-- name: Ensure Karakeep MCP build directory
-  ansible.builtin.file:
-    path: /var/lib/mcp-karakeep/build
-    state: directory
-    mode: "0755"
-
 - name: Install Karakeep MCP build context
   ansible.builtin.copy:
     src: build/
     dest: /var/lib/mcp-karakeep/build/
+    directory_mode: "0755"
     mode: "0644"
   register: karakeep_mcp_build_context
 

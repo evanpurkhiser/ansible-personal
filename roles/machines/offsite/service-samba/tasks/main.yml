@@ -3,16 +3,11 @@
     name: samba
     state: present
 
-- name: Ensure samba configuration directory
-  ansible.builtin.file:
-    path: /etc/samba
-    state: directory
-    mode: "0755"
-
 - name: Install samba configuration
   ansible.builtin.copy:
     src: smb.conf
-    dest: /etc/samba/smb.conf
+    dest: /etc/samba/
+    directory_mode: "0755"
     mode: "0644"
   notify: Restart samba
 

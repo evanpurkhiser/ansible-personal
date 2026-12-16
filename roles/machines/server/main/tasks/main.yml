@@ -140,7 +140,7 @@
   ansible.builtin.import_role: { name: machines/server/service-wan-watchdog }
 
 - name: Import image deployment receiver role
-  tags: [deploy-image, nginx]
+  tags: [deploy-image]
   ansible.builtin.import_role:
     { name: machines/server/service-deploy-image }
 

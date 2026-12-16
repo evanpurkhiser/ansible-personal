@@ -66,8 +66,8 @@ def monitor_config(service):
 
 
 def main():
-    phase, service, hostname, endpoint = sys.argv[1:]
-    payload = {"check_in_id": os.environ["INVOCATION_ID"], "environment": hostname}
+    phase, service, endpoint = sys.argv[1:]
+    payload = {"check_in_id": os.environ["INVOCATION_ID"], "environment": "production"}
     if phase == "start":
         payload["status"] = "in_progress"
         try:

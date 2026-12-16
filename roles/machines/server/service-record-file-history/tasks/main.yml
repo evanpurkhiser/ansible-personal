@@ -26,6 +26,7 @@
     public: false
   vars:
     monitor_service: record-file-history
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable record-file-history timer service
   ansible.builtin.service:

@@ -12,7 +12,7 @@
     public: false
   vars:
     monitor_service: clean-macfiles
-    monitor_slug: clean-mac-files
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable clean-macfiles timer service
   ansible.builtin.service:

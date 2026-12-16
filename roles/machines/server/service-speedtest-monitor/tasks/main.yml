@@ -12,6 +12,7 @@
     public: false
   vars:
     monitor_service: speedtest-monitor
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable speedtest-monitor timer service
   ansible.builtin.service:

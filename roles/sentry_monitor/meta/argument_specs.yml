@@ -1,0 +1,12 @@
+argument_specs:
+  main:
+    short_description: Monitor a systemd timer in Sentry
+    options:
+      monitor_service:
+        type: str
+        required: true
+        description: Service name without the .service suffix
+      monitor_dsn:
+        type: str
+        required: true
+        description: Sentry project DSN for cron check-ins

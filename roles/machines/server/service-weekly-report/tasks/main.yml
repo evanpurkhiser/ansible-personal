@@ -32,6 +32,7 @@
     public: false
   vars:
     monitor_service: weekly-report
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable weekly-report timer service
   ansible.builtin.service:

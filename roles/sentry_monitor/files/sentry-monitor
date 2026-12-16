@@ -1,13 +1,92 @@
-#!/usr/bin/bash
-set -euo pipefail
+#!/usr/bin/python3
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
-case "$1:${SERVICE_RESULT:-}" in
-start:*) status=in_progress ;;
-finish:success) status=ok ;;
-finish:exec-condition) exit 0 ;;
-finish:*) status=error ;;
-*) exit 2 ;;
-esac
+SYSTEMD = "org.freedesktop.systemd1"
+WEEKDAYS = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+MINUTE_US = 60_000_000
 
-exec /usr/bin/curl --disable --fail --silent --show-error --max-time 2 --output /dev/null \
-	"$2?environment=production&check_in_id=$INVOCATION_ID&status=$status"
+
+def properties(unit, interface, *names):
+    def busctl(*args):
+        output = subprocess.check_output(
+            ["/usr/bin/busctl", "--system", "--json=short", *args], text=True, timeout=1
+        )
+        return [json.loads(line)["data"] for line in output.splitlines()]
+
+    [[path]] = busctl("call", SYSTEMD, "/org/freedesktop/systemd1", f"{SYSTEMD}.Manager", "GetUnit", "s", unit)
+    return busctl("get-property", SYSTEMD, path, f"{SYSTEMD}.{interface}", *names)
+
+
+def cron_schedule(calendar):
+    # systemd normalizes aliases and validates ranges before exposing TimersCalendar.
+    field = r"(?:\*|\d{1,2}(?:,\d{1,2})*)"
+    match = re.fullmatch(
+        rf"(?:(\w{{3}}) )?\*-({field})-({field}) ({field}):({field}):00(?: (\S+))?", calendar, re.ASCII
+    )
+    if not match:
+        raise ValueError(f"cannot express OnCalendar={calendar} as five-field cron")
+
+    weekday, month, day, hour, minute, timezone = match.groups()
+    # Cron combines restricted day-of-month and weekday with OR, systemd uses AND.
+    if weekday and (weekday not in WEEKDAYS or day != "*"):
+        raise ValueError(f"cannot express OnCalendar={calendar} as five-field cron")
+
+    fields = [minute, hour, day, month, str(WEEKDAYS.index(weekday)) if weekday else "*"]
+    expression = re.sub(r"\b0+(?=\d)", "", " ".join(fields))
+    if not timezone:
+        timezone = str(Path("/etc/localtime").resolve(strict=True).relative_to("/usr/share/zoneinfo"))
+    ZoneInfo(timezone)
+    return expression, timezone
+
+
+def monitor_config(service):
+    [triggers] = properties(service, "Unit", "TriggeredBy")
+    timers = [name for name in triggers if name.endswith(".timer")]
+    if len(timers) != 1:
+        raise ValueError(f"expected one timer for {service}, found {timers}")
+
+    calendars, relative, accuracy, delay, offset = properties(
+        timers[0], "Timer", "TimersCalendar", "TimersMonotonic",
+        "AccuracyUSec", "RandomizedDelayUSec", "RandomizedOffsetUSec",
+    )
+    if len(calendars) != 1 or relative:
+        raise ValueError(f"{timers[0]} requires one OnCalendar expression and no relative timers")
+
+    expression, timezone = cron_schedule(calendars[0][1])
+    config = {"schedule": {"type": "crontab", "value": expression}, "timezone": timezone}
+    if delay or offset:
+        config["checkin_margin"] = (accuracy + delay + offset + MINUTE_US - 1) // MINUTE_US
+    return config
+
+
+def main():
+    phase, service, hostname, endpoint = sys.argv[1:]
+    payload = {"check_in_id": os.environ["INVOCATION_ID"], "environment": hostname}
+    if phase == "start":
+        payload["status"] = "in_progress"
+        try:
+            payload["monitor_config"] = monitor_config(service)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+            print(f"Skipping Sentry schedule update for {service}: {error}", file=sys.stderr)
+    elif phase == "finish":
+        result = os.environ["SERVICE_RESULT"]
+        if result == "exec-condition":
+            return
+        payload["status"] = "ok" if result == "success" else "error"
+    else:
+        raise ValueError(f"unknown check-in phase {phase}")
+
+    os.execl(
+        "/usr/bin/curl", "curl", "--disable", "--fail", "--silent", "--show-error",
+        "--max-time", "2", "--output", "/dev/null", "--json", json.dumps(payload), endpoint,
+    )
+
+
+if __name__ == "__main__":
+    main()

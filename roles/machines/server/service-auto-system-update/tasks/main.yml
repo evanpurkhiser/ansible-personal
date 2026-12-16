@@ -40,6 +40,7 @@
     public: false
   vars:
     monitor_service: auto-system-update
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Enable auto-system-update timer service
   ansible.builtin.service:

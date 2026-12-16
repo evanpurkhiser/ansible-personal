@@ -1,3 +1,2 @@
 expose_port: 5188
-mcp_port: 9597
 backup_path: /mnt/documents/backups/places

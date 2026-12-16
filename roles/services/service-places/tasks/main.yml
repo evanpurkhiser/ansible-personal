@@ -104,19 +104,3 @@
     state: started
     enabled: true
     daemon_reload: true
-
-- name: Expose Places MCP
-  tags: [mcp]
-  ansible.builtin.import_role:
-    name: services/util-mcp-proxy
-    public: false
-  vars:
-    proxy_name: places
-    proxy_port: "{{ mcp_port }}"
-    proxy_backend:
-      url: "http://127.0.0.1:{{ expose_port }}/mcp"
-    proxy_user_backends:
-      evan: { bearer_token: "{{ places.api_token_evan }}" }
-      vivian: { bearer_token: "{{ places.api_token_vivian }}" }
-    proxy_upstream_units:
-      - container-places-server.service

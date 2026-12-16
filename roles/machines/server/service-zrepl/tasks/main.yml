@@ -4,16 +4,11 @@
   kewlfft.aur.aur:
     name: zrepl
 
-- name: Ensure zrepl configuration directory
-  ansible.builtin.file:
-    path: /etc/zrepl
-    state: directory
-    mode: "0755"
-
 - name: Install zrepl configuration
   ansible.builtin.copy:
     src: zrepl.yml
-    dest: /etc/zrepl/zrepl.yml
+    dest: /etc/zrepl/
+    directory_mode: "0755"
     mode: "0644"
   notify: Restart zrepl
 

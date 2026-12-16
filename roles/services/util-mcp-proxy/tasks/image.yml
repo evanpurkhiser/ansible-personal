@@ -1,14 +1,9 @@
-- name: Ensure MCP proxy build directory
-  ansible.builtin.file:
-    path: /var/lib/mcp-proxy/build
-    state: directory
-    mode: "0755"
-
 - name: Install MCP proxy build context
   register: mcp_proxy_build_context
   ansible.builtin.copy:
     src: build/
     dest: /var/lib/mcp-proxy/build/
+    directory_mode: "0755"
     mode: "0644"
 
 - name: Build MCP proxy image

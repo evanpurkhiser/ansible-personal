@@ -98,7 +98,7 @@
     public: false
   vars:
     monitor_service: atuin-backup
-    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+    monitor_dsn: "{{ sentry_monitor_dsn }}"
 
 - name: Enable atuin-backup timer service
   ansible.builtin.systemd:

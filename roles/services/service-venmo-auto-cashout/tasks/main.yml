@@ -3,7 +3,7 @@
     dest: /etc/venmo-auto-cashout.conf
     mode: "0600"
     content: |
-      SENTRY_DSN={{ sentry_venmo_auto_cashout_dsn }}
+      SENTRY_DSN={{ sentry_service_dsn }}
       VENMO_API_TOKEN={{ venmo_auto_cashout.venmo_token }}
       LUNCHMONEY_TOKEN={{ venmo_auto_cashout.lunchmoney_token }}
       LUNCHMONEY_CATEGORY=z-venmo
@@ -21,7 +21,7 @@
     public: false
   vars:
     monitor_service: venmo-auto-cashout
-    monitor_dsn: "{{ sentry_venmo_auto_cashout_monitor_dsn }}"
+    monitor_dsn: "{{ sentry_monitor_dsn }}"
 
 - name: Enable venmo-auto-cashout timer service
   ansible.builtin.systemd:

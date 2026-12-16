@@ -270,7 +270,7 @@
     public: false
 
 - name: Import Wilhelm Archive role
-  tags: [mcp, mcp-wilhelm-archive, wilhelm-archive]
+  tags: [wilhelm-archive]
   ansible.builtin.import_role:
     { name: machines/server/service-wilhelm-archive }
 

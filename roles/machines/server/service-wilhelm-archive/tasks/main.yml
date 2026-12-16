@@ -27,6 +27,7 @@
     local_port: 9008
 
 - name: Expose Wilhelm Archive MCP
+  tags: [mcp, mcp-wilhelm-archive]
   ansible.builtin.import_role:
     name: services/util-mcp-proxy
     public: false

@@ -35,7 +35,7 @@
     public: false
   vars:
     monitor_service: karakeep-backup
-    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+    monitor_dsn: "{{ sentry_monitor_dsn }}"
 
 - name: Enable Karakeep backup timer
   ansible.builtin.systemd:

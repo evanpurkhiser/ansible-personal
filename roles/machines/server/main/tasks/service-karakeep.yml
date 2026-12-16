@@ -4,6 +4,7 @@
     public: false
   vars:
     expose_port: "{{ karakeep_port }}"
+    sentry_monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Expose Karakeep internally
   notify: Reload nginx

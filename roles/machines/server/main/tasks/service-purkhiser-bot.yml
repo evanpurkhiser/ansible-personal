@@ -1,17 +1,13 @@
-- name: Configure Purkhiser Bot on the home server
+- name: Import Purkhiser Bot role
+  ansible.builtin.import_role:
+    name: services/service-purkhiser-bot
+    public: false
   vars:
-    purkhiser_bot_port: 9090
-  block:
-    - name: Import Purkhiser Bot role
-      ansible.builtin.import_role:
-        name: services/service-purkhiser-bot
-        public: false
-      vars:
-        expose_port: "{{ purkhiser_bot_port }}"
+    expose_port: "{{ purkhiser_bot_port }}"
 
-    - name: Expose purkhiser-bot internally
-      notify: Reload nginx
-      internal_service:
-        name: purkhiser-bot
-        domain: bot
-        local_port: "{{ purkhiser_bot_port }}"
+- name: Expose purkhiser-bot internally
+  notify: Reload nginx
+  internal_service:
+    name: purkhiser-bot
+    domain: bot
+    local_port: "{{ purkhiser_bot_port }}"

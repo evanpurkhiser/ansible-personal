@@ -11,12 +11,23 @@
     mode: "0644"
   loop: [timer, service]
 
+- name: Ensure karakeep backup drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/karakeep-backup.service.d
+    state: directory
+    mode: "0755"
+
 - name: Configure karakeep backup path
-  ansible.builtin.template:
-    src: 10-backup-path.conf
-    dest: /etc/systemd/system/karakeep-backup.service.d/
-    directory_mode: "0755"
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/karakeep-backup.service.d/10-backup-path.conf
     mode: "0644"
+    content: |
+      {% set escaped_backup_path = backup_path | replace('%', '%%') -%}
+      [Unit]
+      RequiresMountsFor={{ escaped_backup_path | to_json(ensure_ascii=false) }}
+
+      [Service]
+      Environment={{ ('KARAKEEP_BACKUP_PATH=' ~ escaped_backup_path) | to_json(ensure_ascii=false) }}
 
 - name: Monitor karakeep-backup in Sentry
   ansible.builtin.import_role:

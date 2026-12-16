@@ -124,7 +124,8 @@
 - name: Import podman-auto-update role
   tags: [podman-auto-update]
   ansible.builtin.import_role:
-    { name: machines/server/service-podman-auto-update }
+    name: podman_auto_update
+    public: false
 
 - name: Import nfs role
   tags: [nfs]

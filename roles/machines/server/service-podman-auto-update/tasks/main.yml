@@ -32,7 +32,7 @@
 
 - name: Override podman-auto-update timer file
   ansible.builtin.copy:
-    src: podman-auto-update-schedule.conf
+    src: 10-schedule.conf
     dest: /etc/systemd/system/podman-auto-update.timer.d/
     mode: "0644"
   notify: Systemd daemon-reload
@@ -47,7 +47,7 @@
 
 - name: Override podman-auto-update service
   ansible.builtin.copy:
-    src: podman-auto-update-overrides.conf
+    src: 10-monitoring.conf
     dest: /etc/systemd/system/podman-auto-update.service.d/
     mode: "0644"
   notify: Systemd daemon-reload

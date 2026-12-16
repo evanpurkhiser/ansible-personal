@@ -6,6 +6,7 @@
     expose_port: "{{ deploy_image_port }}"
 
 - name: Expose image deployment API
+  tags: [nginx]
   external_api:
     path: /deploy-image
     proxy_port: "{{ deploy_image_port }}"

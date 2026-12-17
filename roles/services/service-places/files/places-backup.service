@@ -1,8 +1,7 @@
 [Unit]
-Description=Back up the Places database to ZFS
+Description=Back up the Places database
 Requires=container-places-postgres.service
 After=container-places-postgres.service
-RequiresMountsFor=/mnt/documents
 
 [Service]
 Type=oneshot

@@ -264,9 +264,9 @@
   tags: [karakeep]
   ansible.builtin.import_role: { name: machines/server/service-karakeep }
 
-- name: Import Places role
+- name: Import Places tasks
   tags: [places]
-  ansible.builtin.import_role: { name: machines/server/service-places }
+  ansible.builtin.import_tasks: service-places.yml
 
 - name: Import Kala MCP role
   tags: [mcp, mcp-kala]

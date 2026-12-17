@@ -1,0 +1,10 @@
+argument_specs:
+  main:
+    short_description: Run Places
+    options:
+      expose_port:
+        type: int
+        description: Loopback port for Places
+      backup_path:
+        type: path
+        description: Directory for Places backups

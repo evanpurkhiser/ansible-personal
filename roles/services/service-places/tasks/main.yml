@@ -7,9 +7,9 @@
     - /var/lib/places/data
     - /var/lib/places/electric
 
-- name: Ensure Places backup directory on ZFS
+- name: Ensure Places backup directory
   ansible.builtin.file:
-    path: /mnt/documents/backups/places
+    path: "{{ backup_path }}"
     state: directory
     owner: evan
     group: users
@@ -23,7 +23,16 @@
     dest: /etc/places.yaml
     mode: "0600"
 
-- name: Install places Quadlets
+- name: Ensure Places unit drop-in directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/containers/systemd/places.pod.d
+    - /etc/systemd/system/places-backup.service.d
+
+- name: Install Places Quadlets
   notify: Restart Places
   loop:
     - places.pod
@@ -35,6 +44,15 @@
     src: "{{ item }}"
     dest: /etc/containers/systemd/
     mode: "0644"
+
+- name: Configure Places host port
+  notify: Restart Places
+  ansible.builtin.copy:
+    dest: /etc/containers/systemd/places.pod.d/10-port.conf
+    mode: "0644"
+    content: |
+      [Pod]
+      PublishPort=127.0.0.1:{{ expose_port }}:5188
 
 - name: Apply Places configuration changes
   ansible.builtin.meta: flush_handlers
@@ -57,12 +75,28 @@
     dest: /usr/local/bin/places-backup.sh
     mode: "0755"
 
-- name: Install Places backup service and timer
+- name: Install Places backup service
   ansible.builtin.copy:
-    src: "places-backup.{{ item }}"
-    dest: "/etc/systemd/system/places-backup.{{ item }}"
+    src: places-backup.service
+    dest: /etc/systemd/system/places-backup.service
     mode: "0644"
-  loop: [service, timer]
+
+- name: Configure Places backup path
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/places-backup.service.d/10-backup-path.conf
+    mode: "0644"
+    content: |
+      [Unit]
+      RequiresMountsFor={{ backup_path | replace('%', '%%') | to_json(ensure_ascii=false) }}
+
+      [Service]
+      Environment={{ ('PLACES_BACKUP_PATH=' ~ backup_path) | replace('%', '%%') | to_json(ensure_ascii=false) }}
+
+- name: Install Places backup timer
+  ansible.builtin.copy:
+    src: places-backup.timer
+    dest: /etc/systemd/system/places-backup.timer
+    mode: "0644"
 
 - name: Enable Places backup timer
   ansible.builtin.systemd:
@@ -70,26 +104,3 @@
     state: started
     enabled: true
     daemon_reload: true
-
-- name: Expose Places internally
-  notify: Reload nginx
-  internal_service:
-    name: places
-    local_port: 5188
-    http2: true
-
-- name: Expose Places MCP
-  tags: [mcp]
-  ansible.builtin.import_role:
-    name: services/util-mcp-proxy
-    public: false
-  vars:
-    proxy_name: places
-    proxy_port: 9597
-    proxy_backend:
-      url: http://127.0.0.1:5188/mcp
-    proxy_user_backends:
-      evan: { bearer_token: "{{ places.api_token_evan }}" }
-      vivian: { bearer_token: "{{ places.api_token_vivian }}" }
-    proxy_upstream_units:
-      - container-places-server.service

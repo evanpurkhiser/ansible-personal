@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for sustained swap activity
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+RuntimeDirectory=swap-activity
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/local/libexec/check-swap-activity
+TimeoutStartSec=20s

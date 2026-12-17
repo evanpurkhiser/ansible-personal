@@ -1,0 +1,25 @@
+- name: Install the swap activity checker
+  ansible.builtin.copy:
+    src: check-swap-activity.py
+    dest: /usr/local/libexec/check-swap-activity
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install swap activity monitoring units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /etc/systemd/system/
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - swap-activity.service
+    - swap-activity.timer
+
+- name: Enable swap activity monitoring
+  ansible.builtin.systemd_service:
+    name: swap-activity.timer
+    daemon_reload: true
+    enabled: true
+    state: started

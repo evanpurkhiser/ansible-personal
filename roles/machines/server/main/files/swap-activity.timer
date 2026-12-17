@@ -1,0 +1,11 @@
+[Unit]
+Description=Check swap activity every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+Unit=swap-activity.service
+
+[Install]
+WantedBy=timers.target

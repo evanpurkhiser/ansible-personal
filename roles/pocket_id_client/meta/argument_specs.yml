@@ -1,0 +1,20 @@
+argument_specs:
+  main:
+    short_description: Register a public OpenID Connect client in Pocket ID
+    options:
+      pocket_id_port:
+        type: int
+        required: true
+        description: Loopback port for the Pocket ID API
+      client_id:
+        type: str
+        required: true
+        description: OIDC client identifier
+      client_name:
+        type: str
+        required: true
+        description: Display name for the client
+      redirect_uri:
+        type: str
+        required: true
+        description: Callback URL for the authorization response

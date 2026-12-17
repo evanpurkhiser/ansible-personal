@@ -1,6 +1,6 @@
 argument_specs:
   main:
-    short_description: Expose an MCP backend through Pocket ID
+    short_description: Expose an MCP backend through OpenID Connect
     options:
       proxy_name:
         type: str
@@ -16,17 +16,13 @@ argument_specs:
       proxy_public_url:
         type: str
         description: Public MCP endpoint URL
-      proxy_issuer:
+      mcp_proxy_issuer:
         type: str
         required: true
         description: OpenID Connect issuer URL
-      proxy_pocket_id_port:
-        type: int
-        required: true
-        description: Loopback port for Pocket ID client registration
-      proxy_client:
-        type: dict
-        description: Pocket ID client registration including its ID
+      mcp_proxy_client_role:
+        type: str
+        description: Role that registers the public OIDC client when provisioning is needed
       proxy_environment:
         type: dict
         description: Additional environment variables for the proxy
@@ -35,7 +31,7 @@ argument_specs:
         description: Base MCP server configuration shared by users
       proxy_user_backends:
         type: dict
-        description: Backend overrides keyed by Pocket ID username
+        description: Backend overrides keyed by OIDC username
       proxy_volumes:
         type: list
         elements: str

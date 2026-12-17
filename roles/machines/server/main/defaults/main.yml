@@ -4,6 +4,8 @@ deploy_image_port: 19090
 karakeep_port: 9042
 meal_log_port: 9006
 places_port: 5188
+pocket_id_port: 1411
+pocket_id_issuer: https://id.evanpurkhiser.com
 purkhiser_bot_port: 9090
 
 sentry_maintenance_dsn: https://d97d5845a18449d5a2966781f37e5bc4@o126623.ingest.sentry.io/4504880681582592

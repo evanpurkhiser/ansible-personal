@@ -1,6 +1,2 @@
-# Inputs to the Pocket ID and MCP Proxy roles.
-pocket_id_port: 1411
-pocket_id_issuer: https://id.evanpurkhiser.com
-
-proxy_issuer: "{{ pocket_id_issuer }}"
-proxy_pocket_id_port: "{{ pocket_id_port }}"
+mcp_proxy_issuer: "{{ pocket_id_issuer }}"
+mcp_proxy_client_role: pocket_id_client

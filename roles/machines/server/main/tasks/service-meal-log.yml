@@ -1,0 +1,13 @@
+- name: Import Meal Log role
+  ansible.builtin.import_role:
+    name: services/service-meal-log
+    public: false
+  vars:
+    expose_port: "{{ meal_log_port }}"
+
+- name: Expose Meal Log API
+  tags: [nginx]
+  external_api:
+    path: /meal-log
+    proxy_port: "{{ meal_log_port }}"
+  notify: Reload nginx

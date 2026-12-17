@@ -1,0 +1,29 @@
+- name: Ensure Places data directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - /var/lib/places/data
+    - /var/lib/places/electric
+
+- name: Install Places configuration
+  notify: Restart Places
+  no_log: true
+  ansible.builtin.template:
+    src: places.yaml.j2
+    dest: /etc/places.yaml
+    mode: "0600"
+
+- name: Install places Quadlets
+  notify: Restart Places
+  loop:
+    - places.pod
+    - container-places-postgres.container
+    - container-places-electric.container
+    - container-places-server.container
+    - container-places-worker.container
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /etc/containers/systemd/
+    mode: "0644"

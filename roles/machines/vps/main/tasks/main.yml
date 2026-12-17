@@ -1,0 +1,43 @@
+- name: Load provisioning secrets
+  become: false
+  tags: [places, nginx]
+  ansible.builtin.import_role:
+    name: common
+    tasks_from: secrets
+
+- name: Install Ubuntu base packages
+  tags: [packages]
+  ansible.builtin.apt:
+    name:
+      - acl
+      - ca-certificates
+      - curl
+      - sudo
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Import user evan
+  ansible.builtin.import_role:
+    name: common
+    tasks_from: user-evan
+  vars:
+    common_evan_admin_group: sudo
+    common_evan_append_groups: true
+    common_evan_shell: /bin/bash
+
+- name: Import dots manager
+  ansible.builtin.import_role:
+    name: common
+    tasks_from: dots-manager
+  vars:
+    common_dots_profile: vps
+
+- name: Import Places role
+  tags: [places]
+  ansible.builtin.import_role:
+    name: machines/vps/service-places
+
+- name: Import nginx role
+  tags: [nginx, places]
+  ansible.builtin.import_role:
+    name: machines/vps/service-nginx

@@ -1,0 +1,54 @@
+{
+	"tagOwners": {
+		"tag:connector": ["autogroup:admin"],
+		"tag:server":    ["autogroup:member"],
+	},
+
+	"acls": [],
+
+	"ssh": [
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+		{
+			"action": "check",
+			"src":    ["autogroup:owner"],
+			"dst":    ["tag:server"],
+			"users":  ["evan"],
+		},
+		{
+			"action": "accept",
+			"src":    ["tag:server"],
+			"dst":    ["tag:server"],
+			"users":  ["evan"],
+		},
+	],
+
+	"nodeAttrs": [
+		{
+			"target": ["autogroup:member"],
+			"attr":   ["funnel"],
+		},
+		{
+			"target": ["tag:connector"],
+			"attr":   ["app-connector"],
+		},
+		{
+			"target": ["*"],
+			"app":    {"tailscale.com/app-connectors": []},
+		},
+	],
+
+	"grants": [
+		{
+			"src": ["*"],
+			"dst": ["*"],
+			"ip":  ["*"],
+		},
+	],
+
+	"autoApprovers": {"services": {"svc:*": ["tag:server"]}},
+}

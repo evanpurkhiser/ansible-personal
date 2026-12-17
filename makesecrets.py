@@ -50,6 +50,7 @@ SECRETS: Secrets = {
         "cloudflare_key": f"op://{vault}/z7qz2rxy6rb4xphfzmktsnauv4/section_82f91d3c1e484ac4a1dda72d7abbe037/vxkzsdbhbxqxooyw4525zqmknm",
         "cloudflare_dns_api_token": f"op://{vault}/z7qz2rxy6rb4xphfzmktsnauv4/yqf3b4hf5i3jswpuqffsjpkkqi/4sbped3ljpk4dtrbw3ubtpkgdm",
     },
+    "cloudflare_account_id": f"op://{vault}/z7qz2rxy6rb4xphfzmktsnauv4/6p4od65deceunbohusjozgan6e/a5aqeegldp5m2q42zo7iuf3ufa",
     "cloudflare_tunnel": {
         "server": f"op://{vault}/z7qz2rxy6rb4xphfzmktsnauv4/td3kd646aggtrznsl34ihhnmwy/lpb254pt2h3nscvqswe3a4rbbe",
     },

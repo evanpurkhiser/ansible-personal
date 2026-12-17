@@ -6,7 +6,6 @@ Wants=network-online.target
 [Service]
 Type=simple
 EnvironmentFile=/etc/purkhiser-bot.conf
-EnvironmentFile=/etc/purkhiser-bot-port.conf
 ExecStart=/usr/local/bin/purkhiser-bot-server.py
 Restart=on-failure
 RestartSec=2

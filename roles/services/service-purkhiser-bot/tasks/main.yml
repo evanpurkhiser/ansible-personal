@@ -10,14 +10,6 @@
       TELEGRAM_CHANNEL_AGENT_AUTH=-5139292558
       TELEGRAM_CHANNEL_SYSTEM_NOTICES=-722956237
 
-- name: Configure the Purkhiser Bot port
-  notify: Restart purkhiser-bot
-  ansible.builtin.copy:
-    dest: /etc/purkhiser-bot-port.conf
-    mode: "0644"
-    content: |
-      PURKHISER_BOT_PORT={{ expose_port }}
-
 - name: Install purkhiser-bot.sh script
   ansible.builtin.copy:
     src: purkhiser-bot.sh
@@ -41,6 +33,23 @@
     src: purkhiser-bot.service
     dest: /etc/systemd/system/purkhiser-bot.service
     mode: "0644"
+
+- name: Ensure Purkhiser Bot drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/purkhiser-bot.service.d
+    state: directory
+    mode: "0755"
+
+- name: Configure the Purkhiser Bot port
+  notify:
+    - Systemd daemon-reload
+    - Restart purkhiser-bot
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/purkhiser-bot.service.d/10-port.conf
+    mode: "0644"
+    content: |
+      [Service]
+      Environment=PURKHISER_BOT_PORT={{ expose_port }}
 
 - name: Enable purkhiser-bot service
   ansible.builtin.service:

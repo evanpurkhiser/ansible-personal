@@ -21,7 +21,7 @@
 
 - name: Monitor record-file-history in Sentry
   ansible.builtin.import_role:
-    name: sentry_monitor
+    name: sentry-monitor
     public: false
   vars:
     monitor_service: record-file-history

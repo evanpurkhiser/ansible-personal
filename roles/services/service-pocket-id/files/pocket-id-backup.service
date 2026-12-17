@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up Pocket ID
+Requires=container-pocket-id.service
+After=container-pocket-id.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pocket-id-backup.sh
+TimeoutStartSec=5min

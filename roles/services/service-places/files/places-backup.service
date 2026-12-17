@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the Places database
+Requires=container-places-postgres.service
+After=container-places-postgres.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/places-backup.sh

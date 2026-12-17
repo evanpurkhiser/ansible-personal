@@ -1,0 +1,7 @@
+pocket_id_client_config:
+  id: "{{ client_id }}"
+  name: "{{ client_name }}"
+  callbackURLs: ["{{ redirect_uri }}"]
+  isPublic: true
+  pkceEnabled: true
+  isGroupRestricted: false

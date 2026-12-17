@@ -1,0 +1,52 @@
+- name: Ensure containers configuration directory
+  ansible.builtin.file:
+    path: /etc/containers
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Authenticate Podman to ghcr.io
+  containers.podman.podman_login:
+    registry: ghcr.io
+    username: "{{ ghcr.username }}"
+    password: "{{ ghcr.token }}"
+    authfile: /etc/containers/auth.json
+  no_log: true
+
+- name: Secure Podman registry credentials
+  ansible.builtin.file:
+    path: /etc/containers/auth.json
+    state: file
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Override podman-auto-update timer file
+  ansible.builtin.copy:
+    src: 10-schedule.conf
+    dest: /etc/systemd/system/podman-auto-update.timer.d/
+    directory_mode: "0755"
+    mode: "0644"
+
+- name: Override podman-auto-update service
+  ansible.builtin.copy:
+    src: 10-auto-update.conf
+    dest: /etc/systemd/system/podman-auto-update.service.d/
+    directory_mode: "0755"
+    mode: "0644"
+
+- name: Monitor podman-auto-update in Sentry
+  ansible.builtin.import_role:
+    name: sentry-monitor
+    public: false
+  vars:
+    monitor_service: podman-auto-update
+    monitor_dsn: "{{ sentry_monitor_dsn }}"
+
+- name: Enable podman-auto-update timer service
+  ansible.builtin.systemd:
+    name: podman-auto-update.timer
+    daemon_reload: true
+    enabled: true
+    state: started

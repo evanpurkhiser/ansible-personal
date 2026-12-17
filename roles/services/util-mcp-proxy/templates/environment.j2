@@ -2,7 +2,7 @@ MCP_NAME={{ proxy_name }}
 MCP_PUBLIC_URL={{ proxy_public_url }}
 MCP_BACKEND={{ proxy_backend | to_json }}
 MCP_USER_BACKENDS={ {% for username, backend in proxy_user_backends.items() %}{{ username | to_json }}: {{ proxy_backend | combine(backend, recursive=true) | to_json }}{{ ', ' if not loop.last else '' }}{% endfor %} }
-OIDC_ISSUER={{ proxy_issuer }}
+OIDC_ISSUER={{ mcp_proxy_issuer }}
 PORT={{ proxy_port }}
 {% for key, value in proxy_environment.items() %}
 {{ key }}={{ value }}

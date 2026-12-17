@@ -1,0 +1,10 @@
+[Pod]
+PodName=places
+ServiceName=pod-places
+ExitPolicy=continue
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

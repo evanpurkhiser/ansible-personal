@@ -1,0 +1,41 @@
+- name: Read Pocket ID API key
+  no_log: true
+  register: pocket_id_client_api_key
+  ansible.builtin.slurp:
+    src: /etc/pocket-id/api-key
+
+- name: Wait for Pocket ID API
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ pocket_id_port }}"
+    timeout: 60
+
+- name: Read Pocket ID client
+  no_log: true
+  register: pocket_id_client_existing
+  until: pocket_id_client_existing.status | default(0) in [200, 404]
+  retries: 10
+  delay: 1
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ pocket_id_port }}/api/oidc/clients/{{ client_id }}"
+    headers:
+      X-API-KEY: "{{ pocket_id_client_api_key.content | b64decode | trim }}"
+    status_code: [200, 404]
+
+- name: Ensure Pocket ID client
+  no_log: true
+  when: >-
+    pocket_id_client_existing.status == 404 or
+    pocket_id_client_existing.json | dict2items |
+    selectattr('key', 'in', pocket_id_client_config.keys()) | items2dict != pocket_id_client_config
+  changed_when: true
+  ansible.builtin.uri:
+    url: >-
+      http://127.0.0.1:{{ pocket_id_port }}/api/oidc/clients{{
+      '' if pocket_id_client_existing.status == 404 else '/' ~ client_id }}
+    method: "{{ 'POST' if pocket_id_client_existing.status == 404 else 'PUT' }}"
+    headers:
+      X-API-KEY: "{{ pocket_id_client_api_key.content | b64decode | trim }}"
+    body_format: json
+    body: "{{ pocket_id_client_config }}"
+    status_code: [200, 201]

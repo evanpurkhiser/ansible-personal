@@ -8,13 +8,13 @@
   ansible.builtin.import_role: { name: pacsync }
 
 - name: Import personal arch repo
-  ansible.builtin.import_role: { name: arch_repo_personal }
+  ansible.builtin.import_role: { name: arch-repo-personal }
 
 - name: Import paccache
   ansible.builtin.import_role: { name: paccache }
 
 - name: Import systemd-timesyncd
-  ansible.builtin.import_role: { name: systemd_timesyncd }
+  ansible.builtin.import_role: { name: systemd-timesyncd }
 
 - name: Import aur
   ansible.builtin.import_role: { name: aur }
@@ -121,7 +121,7 @@
 - name: Import podman-auto-update role
   tags: [podman-auto-update]
   ansible.builtin.import_role:
-    name: podman_auto_update
+    name: podman-auto-update
     public: false
   vars:
     sentry_monitor_dsn: "{{ sentry_maintenance_dsn }}"
@@ -152,9 +152,9 @@
   vars:
     cloudflared_tunnel_token: "{{ cloudflare_tunnel.server }}"
 
-- name: Import Pocket ID role
+- name: Import Pocket ID tasks
   tags: [pocket-id]
-  ansible.builtin.import_role: { name: machines/server/service-pocket-id }
+  ansible.builtin.import_tasks: service-pocket-id.yml
 
 - name: Import transmission role
   tags: [transmission]
@@ -263,9 +263,9 @@
   tags: [karakeep]
   ansible.builtin.import_role: { name: machines/server/service-karakeep }
 
-- name: Import Places role
+- name: Import Places tasks
   tags: [places]
-  ansible.builtin.import_role: { name: machines/server/service-places }
+  ansible.builtin.import_tasks: service-places.yml
 
 - name: Import Kala MCP role
   tags: [mcp, mcp-kala]
@@ -287,9 +287,9 @@
   ansible.builtin.import_role:
     { name: machines/server/service-record-file-history }
 
-- name: Import purkhiser-bot role
+- name: Import purkhiser-bot tasks
   tags: [purkhiser-bot]
-  ansible.builtin.import_role: { name: machines/server/service-purkhiser-bot }
+  ansible.builtin.import_tasks: service-purkhiser-bot.yml
 
 - name: Import weekly-report role
   tags: [weekly-report]

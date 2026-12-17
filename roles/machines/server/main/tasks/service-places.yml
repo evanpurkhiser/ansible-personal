@@ -1,0 +1,29 @@
+- name: Import Places role
+  ansible.builtin.import_role:
+    name: services/service-places
+    public: false
+  vars:
+    expose_port: "{{ places_port }}"
+
+- name: Expose Places internally
+  notify: Reload nginx
+  internal_service:
+    name: places
+    local_port: "{{ places_port }}"
+    http2: true
+
+- name: Expose Places MCP
+  tags: [mcp]
+  ansible.builtin.import_role:
+    name: services/util-mcp-proxy
+    public: false
+  vars:
+    proxy_name: places
+    proxy_port: 9597
+    proxy_backend:
+      url: "http://127.0.0.1:{{ places_port }}/mcp"
+    proxy_user_backends:
+      evan: { bearer_token: "{{ places.api_token_evan }}" }
+      vivian: { bearer_token: "{{ places.api_token_vivian }}" }
+    proxy_upstream_units:
+      - container-places-server.service

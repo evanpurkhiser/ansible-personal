@@ -1,0 +1,90 @@
+- name: Ensure Pocket ID directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - path: /etc/pocket-id
+      mode: "0755"
+    - path: /var/lib/pocket-id
+      mode: "0700"
+    - path: "{{ backup_path }}"
+      mode: "0700"
+    - path: /etc/containers/systemd/container-pocket-id.container.d
+      mode: "0755"
+    - path: /etc/systemd/system/pocket-id-backup.service.d
+      mode: "0755"
+
+- name: Install Pocket ID encryption key
+  no_log: true
+  ansible.builtin.copy:
+    content: "{{ pocket_id.encryption_key }}"
+    dest: /etc/pocket-id/encryption-key
+    owner: root
+    group: root
+    mode: "0400"
+  notify: Restart Pocket ID
+
+- name: Ensure Pocket ID API key
+  no_log: true
+  ansible.builtin.shell:
+    cmd: "umask 077; openssl rand -hex 32 > /etc/pocket-id/api-key"
+    creates: /etc/pocket-id/api-key
+
+- name: Install pocket-id Quadlet
+  register: pocket_id_quadlet
+  ansible.builtin.copy:
+    src: container-pocket-id.container
+    dest: /etc/containers/systemd/
+    mode: "0644"
+
+- name: Configure Pocket ID port and issuer
+  register: pocket_id_quadlet_config
+  ansible.builtin.copy:
+    dest: /etc/containers/systemd/container-pocket-id.container.d/10-endpoint.conf
+    mode: "0644"
+    content: |
+      [Container]
+      PublishPort=127.0.0.1:{{ expose_port }}:1411
+      Environment=APP_URL={{ issuer }}
+
+- name: Ensure Pocket ID is running
+  ansible.builtin.systemd:
+    name: container-pocket-id
+    state: >-
+      {{ 'restarted' if pocket_id_quadlet.changed or pocket_id_quadlet_config.changed else 'started' }}
+    daemon_reload: true
+
+- name: Install Pocket ID backup script
+  ansible.builtin.copy:
+    src: pocket-id-backup.sh
+    dest: /usr/local/bin/pocket-id-backup.sh
+    mode: "0755"
+
+- name: Install Pocket ID backup service and timer
+  ansible.builtin.copy:
+    src: "pocket-id-backup.{{ item }}"
+    dest: "/etc/systemd/system/pocket-id-backup.{{ item }}"
+    mode: "0644"
+  loop: [service, timer]
+
+- name: Configure Pocket ID backup path
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/pocket-id-backup.service.d/10-backup-path.conf
+    mode: "0644"
+    content: |
+      {% set escaped_backup_path = backup_path | replace('%', '%%') -%}
+      [Unit]
+      RequiresMountsFor={{ escaped_backup_path | to_json(ensure_ascii=false) }}
+
+      [Service]
+      Environment={{ ('POCKET_ID_BACKUP_PATH=' ~ escaped_backup_path) | to_json(ensure_ascii=false) }}
+
+- name: Enable Pocket ID backup timer
+  ansible.builtin.systemd:
+    name: pocket-id-backup.timer
+    state: started
+    enabled: true
+    daemon_reload: true

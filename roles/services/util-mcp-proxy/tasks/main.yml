@@ -15,9 +15,18 @@
     cmd: "umask 077; openssl rand -hex 32 > /etc/mcp-{{ proxy_name }}/signing-key"
     creates: "/etc/mcp-{{ proxy_name }}/signing-key"
 
-- name: Configure Pocket ID client
-  when: not ansible_check_mode
-  ansible.builtin.import_tasks: oidc.yml
+- name: Register the MCP proxy OIDC client
+  when: mcp_proxy_client_role is defined and not ansible_check_mode
+  ansible.builtin.include_role:
+    name: "{{ mcp_proxy_client_role }}"
+    public: false
+    # Dynamic includes do not pass the selected service tag to child tasks.
+    apply:
+      tags: [always]
+  vars:
+    client_id: "mcp-{{ proxy_name }}"
+    client_name: "MCP {{ proxy_name }}"
+    redirect_uri: "{{ proxy_public_url }}/auth/callback"
 
 - name: Install MCP proxy environment
   no_log: true

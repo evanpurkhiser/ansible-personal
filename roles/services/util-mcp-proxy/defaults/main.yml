@@ -1,15 +1,7 @@
 proxy_image: localhost/mcp-proxy:latest
 proxy_public_url: "https://apis.evanpurkhiser.com/mcp/{{ proxy_name }}"
-proxy_issuer: https://id.evanpurkhiser.com
 proxy_environment: {}
 proxy_backend: {}
 proxy_user_backends: {}
-proxy_client:
-  id: "mcp-{{ proxy_name }}"
-  name: "MCP {{ proxy_name }}"
-  callbackURLs: ["{{ proxy_public_url }}/auth/callback"]
-  isPublic: true
-  pkceEnabled: true
-  isGroupRestricted: false
 proxy_volumes: []
 proxy_upstream_units: []

@@ -9,12 +9,19 @@
       TELEGRAM_CHANNEL_APARTMENT=-5529186296
       TELEGRAM_CHANNEL_AGENT_AUTH=-5139292558
       TELEGRAM_CHANNEL_SYSTEM_NOTICES=-722956237
+
+- name: Configure the Purkhiser Bot port
+  notify: Restart purkhiser-bot
+  ansible.builtin.copy:
+    dest: /etc/purkhiser-bot-port.conf
+    mode: "0644"
+    content: |
       PURKHISER_BOT_PORT={{ expose_port }}
 
 - name: Install purkhiser-bot.sh script
-  ansible.builtin.template:
+  ansible.builtin.copy:
     src: purkhiser-bot.sh
-    dest: /usr/local/bin/purkhiser-bot.sh
+    dest: /usr/local/bin/
     mode: "0755"
 
 - name: Install purkhiser-bot-server.py

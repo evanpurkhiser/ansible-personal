@@ -13,6 +13,9 @@ argument_specs:
       proxy_image:
         type: str
         description: Container image with the proxy and any backend executables
+      proxy_backend_image_changed:
+        type: bool
+        description: Restart the proxy when its backend image changes
       proxy_public_url:
         type: str
         description: Public MCP endpoint URL

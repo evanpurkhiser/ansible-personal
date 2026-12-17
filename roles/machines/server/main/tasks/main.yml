@@ -168,6 +168,7 @@
 - name: Build MCP proxy image
   tags:
     - mcp
+    - mcp-agent-browser
     - hass
     - mcp-build-tools
     - mcp-jellyfin
@@ -238,6 +239,10 @@
 - name: Import rbl-linkd role
   tags: [rbl-linkd]
   ansible.builtin.import_role: { name: machines/server/service-rbl-linkd }
+
+- name: Import agent-browser MCP role
+  tags: [mcp, mcp-agent-browser]
+  ansible.builtin.import_role: { name: machines/server/service-mcp-agent-browser }
 
 - name: Import cueback role
   tags: [cueback]

@@ -1,0 +1,13 @@
+FROM localhost/mcp-proxy:latest
+
+ARG AGENT_BROWSER_VERSION=0.41.2
+ARG AGENT_BROWSER_SHA256=5d452d57772330fe4cef9b7aeb5e7137890dde20bbb65e82b990e0bc0b35d9cd
+
+RUN apk add --no-cache curl \
+    && curl --fail --location --silent --show-error --output /tmp/agent-browser \
+        "https://github.com/vercel-labs/agent-browser/releases/download/v${AGENT_BROWSER_VERSION}/agent-browser-linux-musl-x64" \
+    && echo "${AGENT_BROWSER_SHA256}  /tmp/agent-browser" | sha256sum -c - \
+    && install -m 0755 /tmp/agent-browser /usr/local/bin/agent-browser \
+    && rm /tmp/agent-browser
+
+COPY mcp.json /etc/agent-browser/mcp.json

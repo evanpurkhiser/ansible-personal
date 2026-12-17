@@ -8,13 +8,13 @@
   ansible.builtin.import_role: { name: pacsync }
 
 - name: Import personal arch repo
-  ansible.builtin.import_role: { name: arch_repo_personal }
+  ansible.builtin.import_role: { name: arch-repo-personal }
 
 - name: Import paccache
   ansible.builtin.import_role: { name: paccache }
 
 - name: Import systemd-timesyncd
-  ansible.builtin.import_role: { name: systemd_timesyncd }
+  ansible.builtin.import_role: { name: systemd-timesyncd }
 
 - name: Import aur
   ansible.builtin.import_role: { name: aur }
@@ -121,7 +121,7 @@
 - name: Import podman-auto-update role
   tags: [podman-auto-update]
   ansible.builtin.import_role:
-    name: podman_auto_update
+    name: podman-auto-update
     public: false
   vars:
     sentry_monitor_dsn: "{{ sentry_maintenance_dsn }}"

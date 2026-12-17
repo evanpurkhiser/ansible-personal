@@ -1,2 +1,2 @@
 mcp_proxy_issuer: "{{ pocket_id_issuer }}"
-mcp_proxy_client_role: pocket_id_client
+mcp_proxy_client_role: pocket-id-client

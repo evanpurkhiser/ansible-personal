@@ -13,7 +13,7 @@
 
 - name: Monitor karakeep-backup in Sentry
   ansible.builtin.import_role:
-    name: sentry_monitor
+    name: sentry-monitor
     public: false
   vars:
     monitor_service: karakeep-backup

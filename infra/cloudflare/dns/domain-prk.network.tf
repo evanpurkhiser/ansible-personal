@@ -5,12 +5,6 @@ locals {
     records  = merge(local.prk_network_tailscale_records, local.prk_network_records)
   }
 
-  tailscale_machines = {
-    server  = ["100.124.157.144", "fd7a:115c:a1e0:ab12:4843:cd96:627c:9d90"]
-    offsite = ["100.85.21.38", "fd7a:115c:a1e0::1734:1526"]
-    vps     = ["100.124.251.82"]
-  }
-
   prk_network_records = {
     apex = {
       name    = "prk.network"
@@ -28,16 +22,31 @@ locals {
   }
 }
 
+data "tailscale_devices" "servers" {
+  filter {
+    name   = "tags"
+    values = ["tag:server"]
+  }
+}
+
 locals {
-  prk_network_tailscale_records = merge([
-    for machine, addresses in local.tailscale_machines : {
-      for family, address in zipmap(slice(["IPv4", "IPv6"], 0, length(addresses)), addresses) :
-      "${machine}_tailscale_${lower(family)}" => {
-        name    = "${machine}.ts.prk.network"
-        type    = { IPv4 = "A", IPv6 = "AAAA" }[family]
-        content = address
-        comment = "Tailscale ${family} for ${machine}"
+  tailscale_addresses = flatten([
+    for device in data.tailscale_devices.servers.devices : [
+      for address in device.addresses : {
+        hostname = device.hostname
+        address  = address
+        family   = strcontains(address, ":") ? "IPv6" : "IPv4"
       }
+    ]
+  ])
+
+  prk_network_tailscale_records = {
+    for entry in local.tailscale_addresses :
+    "${entry.hostname}_tailscale_${lower(entry.family)}" => {
+      name    = "${entry.hostname}.ts.prk.network"
+      type    = { IPv4 = "A", IPv6 = "AAAA" }[entry.family]
+      content = entry.address
+      comment = "Tailscale ${entry.family} for ${entry.hostname}"
     }
-  ]...)
+  }
 }

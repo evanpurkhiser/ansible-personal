@@ -36,5 +36,4 @@
     exact: true
     extras: |
       client_max_body_size 16k;
-      proxy_set_header X-Forwarded-Proto $scheme;
   notify: Reload nginx

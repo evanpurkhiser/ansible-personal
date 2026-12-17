@@ -1,6 +1,6 @@
 exclude_paths:
   - ".github"
-  - "roles/machines/server/service-hass/files/home-assistant.yaml"
+  - "roles/machines/server/services/hass/files/home-assistant.yaml"
 skip_list:
   - role-name
   - var-naming[no-role-prefix]

@@ -1,8 +1,0 @@
-argument_specs:
-  main:
-    short_description: Configure the shared host environment
-    options:
-      common_dots_profile:
-        type: str
-        required: true
-        description: Dotfiles profile to activate for Evan

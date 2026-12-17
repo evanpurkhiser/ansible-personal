@@ -22,7 +22,7 @@ scope(service): short description
 server(hass): Add lunchmoney unreviewed sensor
 server(nginx): Switch from public proxy to Tailscale-only access
 server(zrepl): Push hourly snapshots to offsite NAS with tiered retention
-server: Split monolithic role into machines/server/main + service-* roles
+server: Split monolithic role into machines/server/main + service roles
 makesecrets: Fix Doppovich bot token field name
 dots-manager: Fix path for permissions update
 paccache: Add paccache role
@@ -90,7 +90,8 @@ Generate it by running:
 ```
 
 This requires the 1Password CLI (`op`) to be authenticated.
-The `common` role will run this automatically if the file doesn't exist yet.
+The `shared/secrets` role will run this automatically
+if the file doesn't exist yet.
 
 ---
 
@@ -116,11 +117,15 @@ cleanup tasks in the role.
 
 ### Service role layout
 
-New service roles go under `roles/machines/server/service-<name>/`
-and follow this structure:
+Place reusable system configuration and service dependencies in `roles/shared/`.
+Prefix Arch-specific roles with `arch-`.
+
+Portable services live in `roles/services/<name>/`.
+Machine-specific services live in `roles/machines/<machine>/services/<name>/`.
+Both follow this structure.
 
 ```text
-service-<name>/
+<name>/
 ├── tasks/
 │   └── main.yml        # Required
 ├── files/              # Static files (systemd units, scripts, configs)
@@ -130,7 +135,7 @@ service-<name>/
 ```
 
 The role must be imported with a tag in
-`roles/machines/server/main/tasks/main.yml`.
+`roles/machines/<machine>/main/tasks/main.yml`.
 
 ### Config file pattern
 

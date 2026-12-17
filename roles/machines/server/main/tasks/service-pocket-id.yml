@@ -4,7 +4,7 @@
 
 - name: Import Pocket ID role
   ansible.builtin.import_role:
-    name: services/service-pocket-id
+    name: services/pocket-id
     public: false
   vars:
     expose_port: "{{ pocket_id_port }}"

@@ -1,0 +1,85 @@
+- name: Ensure hass config directory exists
+  ansible.builtin.file:
+    path: /var/lib/hass
+    state: directory
+    mode: "0755"
+
+# HA's built-in backups land here. Living on the documents ZFS pool means
+# zrepl picks them up in the hourly snapshot and replicates them offsite
+# with the same retention as the rest of the pool.
+- name: Ensure hass backup directory on ZFS
+  ansible.builtin.file:
+    path: /mnt/documents/backups/home-assistant
+    state: directory
+    owner: evan
+    group: users
+    mode: "0700"
+
+- name: Ensure hass configuration
+  notify: Restart home-assistant
+  ansible.builtin.copy:
+    src: home-assistant.yaml
+    dest: /var/lib/hass/configuration.yaml
+    mode: "0644"
+
+- name: Ensure hass custom ZHA quirks
+  notify: Restart home-assistant
+  ansible.builtin.copy:
+    src: custom_zha_quirks/
+    dest: /var/lib/hass/custom_zha_quirks/
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Ensure automations file
+  ansible.builtin.file:
+    path: /var/lib/hass/automations.yaml
+    state: touch
+    mode: "0644"
+    modification_time: preserve
+    access_time: preserve
+
+- name: Ensure scripts folder
+  ansible.builtin.file:
+    path: /var/lib/hass/scripts.yaml
+    state: touch
+    mode: "0644"
+    modification_time: preserve
+    access_time: preserve
+
+- name: Ensure hass secrets
+  notify: Restart home-assistant
+  ansible.builtin.template:
+    src: home-assistant-secrets.yaml
+    dest: /var/lib/hass/secrets.yaml
+    mode: "0644"
+
+- name: Install home-assistant Quadlet
+  notify: Restart home-assistant
+  ansible.builtin.copy:
+    src: container-home-assistant.container
+    dest: /etc/containers/systemd/
+    mode: "0644"
+
+- name: Ensure hass container is running
+  ansible.builtin.systemd:
+    name: container-home-assistant
+    state: started
+    daemon_reload: true
+
+- name: Expose hass internally
+  notify: Reload nginx
+  internal_service:
+    name: hass
+    domain: ha
+    local_port: 8123
+
+- name: Expose Home Assistant MCP
+  tags: [mcp]
+  ansible.builtin.import_role:
+    name: shared/mcp-proxy
+    public: false
+  vars:
+    proxy_name: home-assistant
+    proxy_port: 9594
+    proxy_backend:
+      url: http://127.0.0.1:9584/private_zbONmPV3vWR6PgcbZCKUHA

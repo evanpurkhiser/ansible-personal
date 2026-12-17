@@ -1,6 +1,6 @@
 - name: Import deploy-image role
   ansible.builtin.import_role:
-    name: services/service-deploy-image
+    name: services/deploy-image
     public: false
   vars:
     expose_port: "{{ deploy_image_port }}"

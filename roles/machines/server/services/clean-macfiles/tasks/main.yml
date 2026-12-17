@@ -1,0 +1,21 @@
+- name: Install clean-macfiles timer and service
+  loop: [timer, service]
+  ansible.builtin.copy:
+    src: clean-macfiles.{{ item }}
+    dest: /etc/systemd/system/
+    mode: "0644"
+
+- name: Monitor clean-macfiles in Sentry
+  ansible.builtin.import_role:
+    name: shared/sentry-monitor
+    public: false
+  vars:
+    monitor_service: clean-macfiles
+    monitor_dsn: "{{ sentry_maintenance_dsn }}"
+
+- name: Enable clean-macfiles timer service
+  ansible.builtin.systemd:
+    name: clean-macfiles.timer
+    daemon_reload: true
+    state: started
+    enabled: true

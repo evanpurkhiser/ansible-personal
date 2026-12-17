@@ -1,6 +1,6 @@
 - name: Import Atuin Abacus role
   ansible.builtin.import_role:
-    name: services/service-atuin-abacus
+    name: services/atuin-abacus
     public: false
   vars:
     expose_port: "{{ atuin_abacus_port }}"

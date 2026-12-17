@@ -1,27 +1,30 @@
-- name: Import common
-  ansible.builtin.import_role: { name: common }
+- name: Import secrets
+  ansible.builtin.import_role: { name: shared/secrets }
+
+- name: Import base
+  ansible.builtin.import_role: { name: shared/base }
   vars:
-    common_dots_profile: server
+    base_dots_profile: server
 
 - name: Import pacsync
   tags: [pacsync]
-  ansible.builtin.import_role: { name: pacsync }
+  ansible.builtin.import_role: { name: shared/arch-pacsync }
 
 - name: Import personal arch repo
-  ansible.builtin.import_role: { name: arch-repo-personal }
+  ansible.builtin.import_role: { name: shared/arch-repo-personal }
 
 - name: Import paccache
-  ansible.builtin.import_role: { name: paccache }
+  ansible.builtin.import_role: { name: shared/arch-paccache }
 
 - name: Import systemd-timesyncd
-  ansible.builtin.import_role: { name: systemd-timesyncd }
+  ansible.builtin.import_role: { name: shared/systemd-timesyncd }
 
 - name: Import aur
-  ansible.builtin.import_role: { name: aur }
+  ansible.builtin.import_role: { name: shared/arch-aur }
 
 - name: Import ZFS
   tags: [zfs]
-  ansible.builtin.import_role: { name: zfs }
+  ansible.builtin.import_role: { name: shared/arch-zfs }
 
 - name: Install base packages
   tags: [packages]
@@ -121,22 +124,22 @@
 - name: Import podman-auto-update role
   tags: [podman-auto-update]
   ansible.builtin.import_role:
-    name: podman-auto-update
+    name: shared/podman-auto-update
     public: false
   vars:
     sentry_monitor_dsn: "{{ sentry_maintenance_dsn }}"
 
 - name: Import nfs role
   tags: [nfs]
-  ansible.builtin.import_role: { name: machines/server/service-nfs }
+  ansible.builtin.import_role: { name: machines/server/services/nfs }
 
 - name: Import tailscale role
   tags: [tailscale]
-  ansible.builtin.import_role: { name: machines/server/service-tailscale }
+  ansible.builtin.import_role: { name: machines/server/services/tailscale }
 
 - name: Import WAN watchdog role
   tags: [wan-watchdog]
-  ansible.builtin.import_role: { name: machines/server/service-wan-watchdog }
+  ansible.builtin.import_role: { name: machines/server/services/wan-watchdog }
 
 - name: Import image deployment receiver tasks
   tags: [deploy-image]
@@ -144,11 +147,11 @@
 
 - name: Import nginx role
   tags: [nginx]
-  ansible.builtin.import_role: { name: machines/server/service-nginx }
+  ansible.builtin.import_role: { name: machines/server/services/nginx }
 
 - name: Import cloudflared role
   tags: [cloudflared]
-  ansible.builtin.import_role: { name: cloudflared }
+  ansible.builtin.import_role: { name: services/cloudflared }
   vars:
     cloudflared_tunnel_token: "{{ cloudflare_tunnel.server }}"
 
@@ -158,11 +161,11 @@
 
 - name: Import transmission role
   tags: [transmission]
-  ansible.builtin.import_role: { name: machines/server/service-transmission }
+  ansible.builtin.import_role: { name: machines/server/services/transmission }
 
 - name: Import things3-server role
   tags: [things3-server]
-  ansible.builtin.import_role: { name: machines/server/service-things3-server }
+  ansible.builtin.import_role: { name: machines/server/services/things3-server }
 
 - name: Build MCP proxy image
   tags:
@@ -178,74 +181,74 @@
     - places
     - wilhelm-archive
   ansible.builtin.import_role:
-    name: services/util-mcp-proxy
+    name: shared/mcp-proxy
     public: false
     tasks_from: image
 
 - name: Import home-assistant role
   tags: [hass]
-  ansible.builtin.import_role: { name: machines/server/service-hass }
+  ansible.builtin.import_role: { name: machines/server/services/hass }
 
 - name: Import jellyfin role
   tags: [jellyfin]
-  ansible.builtin.import_role: { name: machines/server/service-jellyfin }
+  ansible.builtin.import_role: { name: machines/server/services/jellyfin }
 
 - name: Import Lunch Money MCP role
   tags: [mcp, mcp-lunchmoney]
   ansible.builtin.import_role:
-    name: services/service-mcp-lunchmoney
+    name: services/mcp-lunchmoney
     public: false
 
 - name: Import Jellyfin MCP role
   tags: [mcp, mcp-jellyfin]
   ansible.builtin.import_role:
-    { name: machines/server/service-mcp-jellyfin }
+    { name: machines/server/services/mcp-jellyfin }
 
 - name: Import Telegram MCP role
   tags: [mcp, mcp-telegram]
   ansible.builtin.import_role:
-    name: services/service-mcp-telegram
+    name: services/mcp-telegram
     public: false
 
 - name: Import Build Tools MCP role
   tags: [mcp, mcp-build-tools]
   ansible.builtin.import_role:
-    name: services/service-mcp-build-tools
+    name: services/mcp-build-tools
     public: false
 
 - name: Import waitress role
   tags: [waitress]
-  ansible.builtin.import_role: { name: machines/server/service-waitress }
+  ansible.builtin.import_role: { name: machines/server/services/waitress }
 
 - name: Import agent-witness role
   tags: [agent-witness]
   ansible.builtin.import_role:
-    { name: machines/server/service-agent-witness }
+    { name: machines/server/services/agent-witness }
 
 - name: Import psst role
   tags: [psst]
-  ansible.builtin.import_role: { name: machines/server/service-psst }
+  ansible.builtin.import_role: { name: machines/server/services/psst }
 
 - name: Import agent-browser role
   tags: [agent-browser]
-  ansible.builtin.import_role: { name: machines/server/service-agent-browser }
+  ansible.builtin.import_role: { name: machines/server/services/agent-browser }
 
 - name: Import meal-log role
   tags: [meal-log]
-  ansible.builtin.import_role: { name: machines/server/service-meal-log }
+  ansible.builtin.import_role: { name: machines/server/services/meal-log }
 
 - name: Import rbl-linkd role
   tags: [rbl-linkd]
-  ansible.builtin.import_role: { name: machines/server/service-rbl-linkd }
+  ansible.builtin.import_role: { name: machines/server/services/rbl-linkd }
 
 - name: Import cueback role
   tags: [cueback]
-  ansible.builtin.import_role: { name: machines/server/service-cueback }
+  ansible.builtin.import_role: { name: machines/server/services/cueback }
 
 - name: Import venmo-auto-cashout role
   tags: [venmo-auto-cashout]
   ansible.builtin.import_role:
-    name: services/service-venmo-auto-cashout
+    name: services/venmo-auto-cashout
     public: false
   vars:
     sentry_service_dsn: "{{ sentry_venmo_auto_cashout_dsn }}"
@@ -261,7 +264,7 @@
 
 - name: Import Karakeep role
   tags: [karakeep]
-  ansible.builtin.import_role: { name: machines/server/service-karakeep }
+  ansible.builtin.import_role: { name: machines/server/services/karakeep }
 
 - name: Import Places tasks
   tags: [places]
@@ -270,22 +273,22 @@
 - name: Import Kala MCP role
   tags: [mcp, mcp-kala]
   ansible.builtin.import_role:
-    name: services/service-mcp-kala
+    name: services/mcp-kala
     public: false
 
 - name: Import Wilhelm Archive role
   tags: [wilhelm-archive]
   ansible.builtin.import_role:
-    { name: machines/server/service-wilhelm-archive }
+    { name: machines/server/services/wilhelm-archive }
 
 - name: Import zrepl role
   tags: [zrepl]
-  ansible.builtin.import_role: { name: machines/server/service-zrepl }
+  ansible.builtin.import_role: { name: machines/server/services/zrepl }
 
 - name: Import record-file-history role
   tags: [record-file-history]
   ansible.builtin.import_role:
-    { name: machines/server/service-record-file-history }
+    { name: machines/server/services/record-file-history }
 
 - name: Import purkhiser-bot tasks
   tags: [purkhiser-bot]
@@ -293,35 +296,35 @@
 
 - name: Import weekly-report role
   tags: [weekly-report]
-  ansible.builtin.import_role: { name: machines/server/service-weekly-report }
+  ansible.builtin.import_role: { name: machines/server/services/weekly-report }
 
 - name: Import speedtest-monitor role
   tags: [speedtest-monitor]
   ansible.builtin.import_role:
-    { name: machines/server/service-speedtest-monitor }
+    { name: machines/server/services/speedtest-monitor }
 
 - name: Import auto-system-update role
   tags: [auto-system-update]
   ansible.builtin.import_role:
-    { name: machines/server/service-auto-system-update }
+    { name: machines/server/services/auto-system-update }
 
 - name: Import agent-auth role
   tags: [agent-auth, codex, pam-ssh-agent]
-  ansible.builtin.import_role: { name: machines/server/service-agent-auth }
+  ansible.builtin.import_role: { name: machines/server/services/agent-auth }
 
 - name: Import agents-common role
   tags: [agents-common, codex]
-  ansible.builtin.import_role: { name: machines/server/service-agents-common }
+  ansible.builtin.import_role: { name: machines/server/services/agents-common }
 
 - name: Import codex role
   tags: [codex]
-  ansible.builtin.import_role: { name: machines/server/service-codex }
+  ansible.builtin.import_role: { name: machines/server/services/codex }
 
 - name: Import clean-macfiles role
   tags: [clean-macfiles]
-  ansible.builtin.import_role: { name: machines/server/service-clean-macfiles }
+  ansible.builtin.import_role: { name: machines/server/services/clean-macfiles }
 
 - name: Import iptorrents-keepalive role
   tags: [iptorrents-keepalive]
   ansible.builtin.import_role:
-    { name: services/service-iptorrents-keepalive, public: false }
+    { name: services/iptorrents-keepalive, public: false }

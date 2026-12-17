@@ -1,6 +1,6 @@
 - name: Import Purkhiser Bot role
   ansible.builtin.import_role:
-    name: services/service-purkhiser-bot
+    name: services/purkhiser-bot
     public: false
   vars:
     expose_port: "{{ purkhiser_bot_port }}"

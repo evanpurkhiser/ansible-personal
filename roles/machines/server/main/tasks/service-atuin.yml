@@ -1,6 +1,6 @@
 - name: Import atuin role
   ansible.builtin.import_role:
-    name: services/service-atuin
+    name: services/atuin
     public: false
   vars:
     expose_port: "{{ atuin_port }}"

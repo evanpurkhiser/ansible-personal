@@ -1,0 +1,31 @@
+- name: Install venmo-auto-cashout config
+  ansible.builtin.copy:
+    dest: /etc/venmo-auto-cashout.conf
+    mode: "0600"
+    content: |
+      SENTRY_DSN={{ sentry_service_dsn }}
+      VENMO_API_TOKEN={{ venmo_auto_cashout.venmo_token }}
+      LUNCHMONEY_TOKEN={{ venmo_auto_cashout.lunchmoney_token }}
+      LUNCHMONEY_CATEGORY=z-venmo
+
+- name: Install venmo-auto-cashout timer and service
+  ansible.builtin.copy:
+    src: venmo-auto-cashout.{{ item }}
+    dest: /etc/systemd/system/
+    mode: "0644"
+  loop: [timer, service]
+
+- name: Monitor venmo-auto-cashout in Sentry
+  ansible.builtin.import_role:
+    name: shared/sentry-monitor
+    public: false
+  vars:
+    monitor_service: venmo-auto-cashout
+    monitor_dsn: "{{ sentry_monitor_dsn }}"
+
+- name: Enable venmo-auto-cashout timer service
+  ansible.builtin.systemd:
+    name: venmo-auto-cashout.timer
+    daemon_reload: true
+    enabled: true
+    state: started

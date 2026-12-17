@@ -4,7 +4,7 @@
 - name: Import base
   ansible.builtin.import_role: { name: shared/base }
   vars:
-    base_dots_profile: server
+    dots_profile: server
 
 - name: Import pacsync
   tags: [pacsync]

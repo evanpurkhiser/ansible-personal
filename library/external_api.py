@@ -50,6 +50,7 @@ def render_nginx_config(path, proxy_port, exact, extras):
     directives = [
         f"proxy_pass http://127.0.0.1:{proxy_port};",
         "proxy_set_header Host $host;",
+        "proxy_set_header X-Forwarded-Proto $scheme;",
         "proxy_request_buffering off;",
         f"rewrite ^{path}(?:/(.*))?$ /$1 break;",
     ]

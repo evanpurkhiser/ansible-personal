@@ -34,3 +34,8 @@
 
 - name: Require network intervention
   ansible.builtin.include_tasks: network-require-intervention.yml
+
+- name: Restart Karakeep MCP
+  ansible.builtin.systemd:
+    name: container-mcp-karakeep.service
+    state: restarted

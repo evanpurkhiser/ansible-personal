@@ -1,12 +1,28 @@
+- name: Import karakeep role
+  ansible.builtin.import_role:
+    name: services/service-karakeep
+    public: false
+  vars:
+    expose_port: "{{ karakeep_port }}"
+    sentry_monitor_dsn: "{{ sentry_maintenance_dsn }}"
+
+- name: Expose Karakeep internally
+  notify: Reload nginx
+  internal_service:
+    name: karakeep
+    local_port: "{{ karakeep_port }}"
+
 - name: Install Karakeep MCP build context
+  tags: [mcp]
   ansible.builtin.copy:
-    src: build/
+    src: mcp-karakeep/
     dest: /var/lib/mcp-karakeep/build/
     directory_mode: "0755"
     mode: "0644"
   register: karakeep_mcp_build_context
 
 - name: Build Karakeep MCP image
+  tags: [mcp]
   containers.podman.podman_image:
     name: localhost/mcp-karakeep:latest
     path: /var/lib/mcp-karakeep/build
@@ -15,6 +31,7 @@
   notify: Restart Karakeep MCP
 
 - name: Expose Karakeep MCP
+  tags: [mcp]
   ansible.builtin.import_role:
     name: services/util-mcp-proxy
     public: false
@@ -26,7 +43,7 @@
       command: /usr/bin/node
       args: [/usr/local/lib/karakeep-mcp.js]
       env:
-        KARAKEEP_API_ADDR: http://127.0.0.1:9042
+        KARAKEEP_API_ADDR: "http://127.0.0.1:{{ karakeep_port }}"
     proxy_user_backends:
       evan:
         env:

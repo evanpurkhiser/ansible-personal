@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 service=container-karakeep.service
-location=/mnt/documents/backups/karakeep
+location=${KARAKEEP_BACKUP_PATH:?}
 archive="karakeep_$(date +'%Y-%m-%d_%H-%M-%S').tar.gz"
 temporary=$(mktemp "$location/.karakeep.XXXXXX")
 restart=false
@@ -26,6 +26,5 @@ tar -czf "$temporary" -C / etc/karakeep var/lib/karakeep/data
 systemctl start "$service"
 restart=false
 
-# zrepl retains older versions of the completed archive.
 mv -T "$temporary" "$location/$archive"
 find "$location" -maxdepth 1 -type f -name 'karakeep_[0-9]*.tar.gz' ! -name "$archive" -delete

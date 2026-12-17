@@ -1,0 +1,2 @@
+expose_port: 9042
+backup_path: /mnt/documents/backups/karakeep

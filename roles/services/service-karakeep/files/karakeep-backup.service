@@ -1,8 +1,7 @@
 [Unit]
-Description=Back up Karakeep to ZFS
+Description=Back up Karakeep
 Wants=container-karakeep.service
 After=container-karakeep.service
-RequiresMountsFor=/mnt/documents
 
 [Service]
 Type=oneshot

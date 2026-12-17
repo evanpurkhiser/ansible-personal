@@ -6,7 +6,7 @@
   loop:
     - /etc/karakeep
     - /var/lib/karakeep/meilisearch
-    - /mnt/documents/backups/karakeep
+    - "{{ backup_path }}"
 
 - name: Ensure Karakeep data directory
   ansible.builtin.file:
@@ -48,21 +48,26 @@
     mode: "0600"
   notify: Restart Karakeep
 
+- name: Ensure karakeep Quadlet drop-in directory
+  ansible.builtin.file:
+    path: /etc/containers/systemd/karakeep.pod.d
+    state: directory
+    mode: "0755"
+
+- name: Configure karakeep host port
+  notify: Restart Karakeep
+  ansible.builtin.copy:
+    dest: /etc/containers/systemd/karakeep.pod.d/10-port.conf
+    mode: "0644"
+    content: |
+      [Pod]
+      PublishPort=127.0.0.1:{{ expose_port }}:3000
+
 - name: Start Karakeep pod
   ansible.builtin.systemd:
     name: pod-karakeep.service
     state: started
     daemon_reload: true
 
-- name: Expose Karakeep internally
-  internal_service:
-    name: karakeep
-    local_port: 9042
-  notify: Reload nginx
-
 - name: Configure Karakeep backups
   ansible.builtin.import_tasks: backup.yml
-
-- name: Configure Karakeep MCP
-  tags: [mcp]
-  ansible.builtin.import_tasks: mcp.yml

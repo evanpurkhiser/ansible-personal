@@ -33,5 +33,5 @@
     executable: /bin/bash
     cmd: >
       source /home/evan/.local/etc/init;
-      /home/evan/.local/bin/dots config use {{ base_dots_profile | quote }} &&
+      /home/evan/.local/bin/dots config use {{ dots_profile | quote }} &&
       /home/evan/.local/bin/dots install;

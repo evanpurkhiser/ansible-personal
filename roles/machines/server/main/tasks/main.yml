@@ -92,13 +92,6 @@
   args:
     creates: /var/lib/systemd/linger/evan
 
-- name: Gather evan passwd entry
-  tags: [podman]
-  ansible.builtin.getent:
-    database: passwd
-    key: evan
-    split: ":"
-
 - name: Enable rootless Podman socket for evan
   tags: [podman]
   ansible.builtin.systemd:
@@ -106,12 +99,8 @@
     state: started
     enabled: true
     scope: user
-    daemon_reload: true
   become: true
   become_user: evan
-  environment:
-    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.getent_passwd.evan[1] }}"
-    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.getent_passwd.evan[1] }}/bus"
 
 - name: Import sshd tasks
   ansible.builtin.import_tasks: sshd.yml

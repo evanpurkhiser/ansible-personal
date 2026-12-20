@@ -7,16 +7,6 @@
     - Systemd user daemon-reload
     - Restart import-environment
 
-- name: Gather evan passwd entry
-  ansible.builtin.getent:
-    database: passwd
-    key: evan
-    split: ":"
-
-- name: Set evan runtime uid
-  ansible.builtin.set_fact:
-    machines_evan_uid: "{{ ansible_facts.getent_passwd.evan[1] }}"
-
 - name: Enable import-environment user service
   ansible.builtin.systemd:
     name: import-environment
@@ -25,6 +15,3 @@
     scope: user
   become: true
   become_user: evan
-  environment:
-    XDG_RUNTIME_DIR: "/run/user/{{ machines_evan_uid }}"
-    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ machines_evan_uid }}/bus"

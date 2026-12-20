@@ -49,13 +49,16 @@
     - Systemd user daemon-reload
     - Restart codex
 
-- name: Enable codex user service
+- name: Enable rootless Podman socket and codex user service
   ansible.builtin.systemd:
-    name: codex
+    name: "{{ item }}"
     state: started
     enabled: true
     daemon_reload: true
     scope: user
+  loop:
+    - podman.socket
+    - codex.service
   become: true
   become_user: evan
   environment:

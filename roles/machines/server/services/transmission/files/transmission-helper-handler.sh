@@ -7,7 +7,11 @@ read -r torrent_hash
 
 echo "Processing torrent hash: ${torrent_hash}"
 
-exec /usr/bin/podman run --rm --pull=newer \
+# Podman can mount lower layers on the same filesystem with different ID
+# mappings. OverlayFS requires both indexing and NFS export off in that case.
+exec /usr/bin/podman \
+	--storage-opt overlay.mountopt=nodev,metacopy=on,index=off,nfs_export=off \
+	run --rm --pull=newer \
 	--network=host \
 	--uidmap "0:$(id -u evan):1" \
 	--gidmap "0:$(id -g evan):1" \

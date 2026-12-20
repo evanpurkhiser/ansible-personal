@@ -9,6 +9,7 @@ import http.server
 import json
 import os
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -37,6 +38,28 @@ def resolve_channel(path):
         raise ValueError("Unknown channel") from error
 
 
+def send_message(payload):
+    req = urllib.request.Request(
+        TELEGRAM_URL,
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=5):
+        pass
+
+
+def send_text(channel, text):
+    payload = {"chat_id": channel, "text": text}
+    try:
+        send_message({**payload, "parse_mode": "Markdown"})
+    except urllib.error.HTTPError as error:
+        # Plain text can contain unmatched Markdown delimiters in URLs.
+        if error.code != 400 or b"can't parse entities" not in error.read():
+            raise
+
+        send_message(payload)
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         try:
@@ -48,21 +71,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length)
 
-        if "json" in self.headers.get("Content-Type", ""):
-            payload = json.loads(body)
-            payload["chat_id"] = channel
-        else:
-            payload = {
-                "chat_id": channel,
-                "text": body.decode(),
-                "parse_mode": "Markdown",
-            }
-
-        data = json.dumps(payload).encode()
-        req = urllib.request.Request(
-            TELEGRAM_URL, data=data, headers={"Content-Type": "application/json"}
-        )
-        urllib.request.urlopen(req, timeout=5)
+        try:
+            if "json" in self.headers.get("Content-Type", ""):
+                payload = json.loads(body)
+                payload["chat_id"] = channel
+                send_message(payload)
+            else:
+                send_text(channel, body.decode())
+        except urllib.error.HTTPError as error:
+            self.send_error(502, f"Telegram returned HTTP {error.code}")
+            return
 
         self.send_response(200)
         self.end_headers()

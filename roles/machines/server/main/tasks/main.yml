@@ -87,10 +87,20 @@
 
 # System configuration
 - name: Enable linger for evan
-  tags: [agent-browser]
+  tags: [agent-browser, podman]
   ansible.builtin.command: loginctl enable-linger evan
   args:
     creates: /var/lib/systemd/linger/evan
+
+- name: Enable rootless Podman socket for evan
+  tags: [podman]
+  ansible.builtin.systemd:
+    name: podman.socket
+    state: started
+    enabled: true
+    scope: user
+  become: true
+  become_user: evan
 
 - name: Import sshd tasks
   ansible.builtin.import_tasks: sshd.yml

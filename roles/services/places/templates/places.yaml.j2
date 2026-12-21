@@ -1,6 +1,9 @@
 server:
   host: 0.0.0.0
   port: 5188
+{% if public_url is defined %}
+  publicUrl: {{ public_url | to_json }}
+{% endif %}
 database:
   url: postgres://places:places@127.0.0.1:5432/places
 catalog:

@@ -7,6 +7,7 @@ argument_specs:
         description: Loopback port for Places
       public_url:
         type: str
+        required: true
         description: Browser-facing Places URL for map links
       backup_path:
         type: path

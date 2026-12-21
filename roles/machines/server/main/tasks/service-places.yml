@@ -4,6 +4,7 @@
     public: false
   vars:
     expose_port: "{{ places_port }}"
+    public_url: https://places.prk.network
 
 - name: Expose Places internally
   notify: Reload nginx

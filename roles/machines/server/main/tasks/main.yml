@@ -87,7 +87,7 @@
 
 # System configuration
 - name: Enable linger for evan
-  tags: [agent-browser, podman]
+  tags: [agent-browser, meh, podman]
   ansible.builtin.command: loginctl enable-linger evan
   args:
     creates: /var/lib/systemd/linger/evan
@@ -329,6 +329,12 @@
 - name: Import codex role
   tags: [codex]
   ansible.builtin.import_role: { name: machines/server/services/codex }
+
+- name: Import meh role
+  tags: [meh]
+  become: true
+  become_user: evan
+  ansible.builtin.import_role: { name: machines/server/services/meh }
 
 - name: Import clean-macfiles role
   tags: [clean-macfiles]

@@ -1,0 +1,40 @@
+- name: Ensure user binary directory
+  ansible.builtin.file:
+    path: /home/evan/.local/bin
+    state: directory
+    mode: "0755"
+
+# mehd manages its own signed updates after installation.
+- name: Check for mehd
+  ansible.builtin.stat:
+    path: /home/evan/.local/bin/mehd
+    get_checksum: false
+  register: meh_binary
+
+- name: Install mehd
+  ansible.builtin.get_url:
+    url: https://meh.tools/releases/0.1.0/mehd-linux-x64
+    checksum: sha256:35a8050e6a6c58cc75af1b111033a3b78e6148e76024f1f7d3721642f7c36226
+    dest: /home/evan/.local/bin/mehd
+    mode: "0755"
+  when: not meh_binary.stat.exists
+
+- name: Link the meh CLI
+  ansible.builtin.file:
+    src: mehd
+    dest: /home/evan/.local/bin/meh
+    state: link
+
+# Setup installs the user unit and prints a pairing link.
+- name: Configure the meh gateway and local worker
+  ansible.builtin.command:
+    cmd: /home/evan/.local/bin/meh setup gateway
+    creates: /home/evan/.config/systemd/user/mehd.service
+  no_log: true
+
+- name: Enable the meh gateway
+  ansible.builtin.systemd:
+    name: mehd.service
+    scope: user
+    enabled: true
+    state: started

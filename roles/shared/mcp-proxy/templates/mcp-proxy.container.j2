@@ -22,3 +22,6 @@ Restart=always
 
 [Install]
 WantedBy=multi-user.target
+{% for unit in proxy_upstream_units %}
+WantedBy={{ unit }}
+{% endfor %}

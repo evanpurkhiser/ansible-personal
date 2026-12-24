@@ -8,6 +8,27 @@ catalog:
   electricUrl: http://127.0.0.1:5189
 google:
   apiKey: {{ places.google_api_key | to_json }}
+  tagging:
+    alwaysApplyTags: [imported.needs-review]
+    excludedTags: [attr.good-bathroom, attr.great-vibe, verify.laptop-friendly]
+    excludedNamespaces:
+      [imported, gmaps-list, rating, status, priority, trip, vivian, memory, purpose]
+    requiredNamespaces: [type]
+    capture:
+      model: gpt-5.6-luna
+      reasoningEffort: medium
+      instructions: |
+        Focus on type and meal tags. A single type is often enough.
+        Choose the most specific supported type. Add a second type when it
+        describes a distinct use or a useful category, such as type.shop
+        alongside type.interior-decor.
+        Assign meals the venue clearly serves. Give explicit Google meal flags
+        and menu details more weight than opening hours alone.
+        Use format, occasion, and attribute tags sparingly. Add one only when
+        concrete evidence makes it a distinguishing reason to choose the place.
+        Takeout availability alone is insufficient for attr.takeout.
+        For attr.laptop-friendly, require clear evidence that guests are
+        welcome to spend time working on laptops. Omit uncertain tags.
 openai:
   key: {{ places.openai_api_key | to_json }}
 workers:

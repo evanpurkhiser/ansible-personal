@@ -1,3 +1,15 @@
+anchors:
+  excludedNamespaces: &excluded_namespaces
+    - imported
+    - gmaps-list
+    - rating
+    - status
+    - priority
+    - trip
+    - vivian
+    - memory
+    - purpose
+
 server:
   host: 0.0.0.0
   port: 5188
@@ -11,16 +23,7 @@ google:
   tagging:
     alwaysApplyTags: [imported.needs-review]
     excludedTags: [attr.good-bathroom, attr.great-vibe, verify.laptop-friendly]
-    excludedNamespaces: &excluded_namespaces
-      - imported
-      - gmaps-list
-      - rating
-      - status
-      - priority
-      - trip
-      - vivian
-      - memory
-      - purpose
+    excludedNamespaces: *excluded_namespaces
     requiredNamespaces: [type]
     capture:
       model: gpt-6-luna

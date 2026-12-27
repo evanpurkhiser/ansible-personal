@@ -23,12 +23,18 @@
     state: started
     enabled: true
 
-- name: Ensure resolved.conf file
-  notify: Restart systemd-resolved
+- name: Create resolved.conf.d override directory
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Configure systemd-resolved DNS servers
   ansible.builtin.copy:
     src: resolved.conf
-    dest: /etc/systemd/resolved.conf
+    dest: /etc/systemd/resolved.conf.d/10-dns.conf
     mode: "0644"
+  notify: Restart systemd-resolved
 
 - name: Ensure resolv.conf is linked to systemd-resolved stub
   ansible.builtin.file:

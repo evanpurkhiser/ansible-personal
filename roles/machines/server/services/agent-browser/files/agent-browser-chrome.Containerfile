@@ -36,7 +36,7 @@ RUN apt-get update \
 	&& python3 -m venv /opt/selkies \
 	&& /opt/selkies/bin/pip install --no-cache-dir --only-binary=:all: selkies==2.2.1 \
 	&& printf '%s\n' '{"iceServers":[]}' > /etc/selkies-ice.json \
-	&& dbus-uuidgen --ensure=/etc/machine-id \
+	&& dbus-uuidgen > /etc/machine-id \
 	&& groupmod --new-name browser ubuntu \
 	&& usermod --login browser --home /home/browser --move-home ubuntu \
 	&& install --directory --owner browser --group browser /home/browser/profile
